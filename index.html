@@ -1494,6 +1494,19 @@ body.night .repo-code{color:#2d2140;background:#f3e6fb}body.night .repo-demo{bac
 @media(max-width:760px){.ach{left:10px;right:10px;bottom:auto;top:calc(env(safe-area-inset-top) + 66px);padding:8px 14px 8px 8px;gap:10px;border-radius:18px;transform:translateY(-170%) scale(.96)}.ach.show{transform:none}.ach-ic{width:36px;height:36px}.ach-tx{flex:1}.ach-tx b{font-size:13px;white-space:normal}}
 @media(prefers-reduced-motion:reduce){.world-wordmark .wm1,.world-wordmark strong em{animation-name:none!important}.lvl-loader{display:none}.ach{transition:opacity .2s}.ach-ic::before{animation:none}}
 body.motion-paused .world-wordmark .wm1,body.motion-paused .world-wordmark strong em{animation-play-state:paused!important}
+
+/* =================== v25: warp jump into the playroom =================== */
+.warp{position:fixed;inset:0;z-index:30003;pointer-events:none;display:none;background:#140e24}
+.warp.on{display:block}
+.warp canvas{position:absolute;inset:0;width:100%;height:100%}
+.warp-t{position:absolute;left:50%;top:50%;display:grid;justify-items:center;gap:12px;transform:translate(-50%,-50%);text-align:center}
+.warp-t small{font:600 11px var(--mono);letter-spacing:.5em;color:#c9b8ea;opacity:0}
+.warp-t b{font:800 clamp(54px,11vw,150px)/.9 var(--display);letter-spacing:-.05em;color:transparent;background:linear-gradient(100deg,#f2a7c8,#fff1f7 35%,#c7aef2 60%,#a8bdf4);-webkit-background-clip:text;background-clip:text;opacity:0}
+.warp-t em{font:italic 400 clamp(20px,2.6vw,30px) var(--serif,Georgia),serif;color:#e9ddff;opacity:0}
+@keyframes warpSlam{0%{opacity:0;transform:scale(2.6);filter:blur(10px)}55%{opacity:1;filter:drop-shadow(-6px 0 0 rgba(118,182,255,.8)) drop-shadow(6px 0 0 rgba(255,92,166,.7))}100%{opacity:1;transform:scale(1)}}
+@keyframes warpFade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes warpOut{0%{opacity:1;transform:scale(1)}35%{opacity:1;filter:brightness(1.9)}100%{opacity:0;transform:scale(1.6);filter:brightness(2.4)}}
+@media(prefers-reduced-motion:reduce){.warp{display:none!important}}
 </style></head><body class="playroom">
 <svg class="icon-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
 <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2 2.8 6.8 7.2.6-5.5 4.7 1.7 7-6.2-3.8-6.2 3.8 1.7-7L2 9.4l7.2-.6Z"/></symbol>
@@ -3752,7 +3765,7 @@ route();
   function size(){const d=Math.min(2,devicePixelRatio||1);cv.width=innerWidth*d;cv.height=innerHeight*d;cx.setTransform(d,0,0,d,0,0)}
   let lastT=0;function loop(now){raf=0;const dt=Math.min(3,lastT?(now-lastT)/16.7:1);lastT=now;cx.clearRect(0,0,innerWidth,innerHeight);parts=parts.filter(p=>p.age<p.life);for(const p of parts){p.age+=dt;p.vy+=.22*dt;const dmp=Math.pow(.985,dt);p.vx*=dmp;p.vy*=dmp;p.x+=p.vx*dt;p.y+=p.vy*dt;p.rot+=p.vr*dt;p.flip+=p.vf*dt;const f=1-Math.max(0,(p.age-p.life*.7)/(p.life*.3));cx.save();cx.translate(p.x,p.y);cx.rotate(p.rot);cx.scale(Math.cos(p.flip),1);cx.globalAlpha=f;cx.fillStyle=p.c;if(p.k===0)heart(cx,p.r);else if(p.k===1)star(cx,p.r);else{cx.beginPath();cx.roundRect(-p.r,-p.r*.45,p.r*2,p.r*.9,p.r*.3);cx.fill()}cx.restore()}if(parts.length)raf=requestAnimationFrame(loop);else{lastT=0;cx.clearRect(0,0,innerWidth,innerHeight)}}
   window.maluConfetti=function(x=innerWidth/2,y=innerHeight*.45,n=150){if(off())return;size();for(let i=0;i<n;i++){const a=-Math.PI/2+(Math.random()-.5)*Math.PI*1.9,v=7+Math.random()*15;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-3,r:6+Math.random()*11,c:COL[i%COL.length],k:i%3,rot:Math.random()*6,vr:(Math.random()-.5)*.25,flip:Math.random()*6,vf:.05+Math.random()*.15,age:0,life:110+Math.random()*70,t0:performance.now()})}if(!raf)raf=requestAnimationFrame(loop);setTimeout(()=>{parts=[];cx.clearRect(0,0,innerWidth,innerHeight)},4200)};
-  addEventListener('malu:enter',()=>{if(off())return;fl.classList.remove('go');void fl.offsetWidth;fl.classList.add('go');setTimeout(()=>window.maluConfetti(),40)});
+  addEventListener('malu:enter',()=>{if(off())return;fl.classList.remove('go');void fl.offsetWidth;fl.classList.add('go');setTimeout(()=>window.maluConfetti(),window.maluWarpMs||40)});
   const sc=document.getElementById('window-scroll');if(!sc)return;
   // 3) Images drift inside their frames as they cross the window
   const SEL='.card-media,.carousel-item';const vis=new Set();
@@ -4083,12 +4096,12 @@ const ribbon=group(computer).at(1.56,3.58,.49).rotate(0,-.1,-.3);heart(.28,peach
 const keyboard=group(desk).at(-.03,.015,1.28).rotate(.04,.03,0);box(3.18,.18,1.22,.14,lilac,[0,0,0],keyboard);box(3.07,.085,1.11,.1,cream,[0,.1,0],keyboard);
 const keys=[];const keyGeo=geo.box(.226,.13,.205,.035),keyMats=[pink,cream,cream,lilac,cream,blue];
 for(let row=0;row<4;row++)for(let col=0;col<11;col++){if(row===3&&col>2&&col<8)continue;let m=keyMats[(col+row*2)%6];keys.push(mesh(keyGeo,m,[-1.29+col*.257,.2,-.375+row*.244],keyboard))}
-keys.push(box(1.25,.135,.205,.034,pink,[-.04,.2,.357],keyboard));keys.forEach(k=>{k.by=k.p[1];k.press=0});
+keys.push(box(1.25,.135,.205,.034,pink,[-.04,.2,.357],keyboard));let typing=false,typeT=1,keyT=0;keys.forEach(k=>{k.by=k.p[1];k.press=0});
 // White mouse on a stitched pastel pad.
 box(1.44,.035,1.37,.17,lilac,[2.38,-.09,1.24],desk);box(1.34,.019,1.27,.16,material(0xd3c2e8,.58),[2.38,-.062,1.24],desk);sphere(1,white,[2.38,.06,1.22],desk).scale(.26,.15,.39);box(.024,.038,.14,.011,pink,[2.38,.20,1.04],desk);line([[2.38,-.06,.9],[2.5,-.05,.64],[2.25,-.05,.37]],.016,cream,desk);
 // Glass-effect PC tower with slowly turning illuminated fans.
 const pc=group(desk).at(-3.05,1.0,-.60).rotate(0,.17,0);box(1.24,2.12,1.25,.17,lilac,[0,0,0],pc);box(1.13,1.99,.055,.12,material(0xb9a3d2,.25,.2),[0,0,.637],pc);box(.97,1.8,.023,.09,material(0xd2c0eb,.25,.13),[0,.03,.675],pc);
-const fans=[];for(let yy of [-.40,.43]){torus(.34,.045,cream,[0,yy,.71],pc);torus(.285,.025,yy>0?pink:mint,[0,yy,.74],pc);const f=group(pc).at(0,yy,.727);for(let j=0;j<5;j++){let blade=box(.09,.38,.025,.04,yy>0?pink:blue,[0,0,0],f);blade.r[2]=j*Math.PI*2/5;blade.p=[Math.sin(blade.r[2])*.105,Math.cos(blade.r[2])*.105,0]}sphere(.071,cream,[0,yy,.77],pc).scale(.071,.071,.035);fans.push(f)}
+const fans=[];for(let yy of [-.40,.43]){torus(.34,.045,cream,[0,yy,.71],pc);torus(.285,.025,yy>0?pink:mint,[0,yy,.74],pc);const f=group(pc).at(0,yy,.727);for(let j=0;j<5;j++){let blade=box(.09,.38,.025,.04,yy>0?pink:blue,[0,0,0],f);blade.r[2]=j*Math.PI*2/5;blade.p=[Math.sin(blade.r[2])*.105,Math.cos(blade.r[2])*.105,0]}sphere(.071,cream,[0,yy,.77],pc).scale(.071,.071,.035);fans.push(f)}const waveM=material(0xfbe6f3,.3,0,.9),waves=[];for(let yy of [-.40,.43])for(let w=0;w<2;w++){const g=group(pc).at(0,yy,.78);const r=torus(.36,.011,waveM,[0,0,0],g);r.cast=false;g.s=[0,0,0];waves.push({g,ph:w/2})}
 box(.41,.02,.021,.008,pinkDark,[0,-.9,.724],pc);sphere(.037,mint,[.41,.90,.717],pc);for(let i=0;i<3;i++)box(.4,.015,.02,.005,purple,[0,.85-i*.055,.715],pc);
 // Kawaii headphones, padded ear cups and a pearl stand.
 const headphones=group(desk).at(3.1,1.05,-.65).rotate(0,-.26,-.08);torus(.64,.12,pink,[0,.46,0],headphones,Math.PI);torus(.63,.054,cream,[0,.46,.093],headphones,Math.PI);for(let x of [-.64,.64]){box(.30,.66,.42,.13,pink,[x,.21,0],headphones);box(.08,.52,.36,.07,cream,[x+(x>0?-.15:.15),.22,.016],headphones);heart(.12,peach,[x,.25,.239],headphones)}
@@ -4102,14 +4115,14 @@ for(let x of [-.32,.32]){cyl(.15,.11,lilac,[x,-.12,.31],controller).rotate(Math.
 box(.36,.104,.07,.025,lilac,[-.64,.20,.28],controller);box(.104,.36,.07,.025,lilac,[-.64,.20,.28],controller);
 for(let i=0;i<4;i++){let a=i*Math.PI/2;cyl(.07,.058,[pink,blue,mint,gold][i],[.62+Math.cos(a)*.15,.23+Math.sin(a)*.15,.29],controller).rotate(Math.PI/2,0,0)}heart(.096,pink,[0,.30,.297],controller);
 // A little boba drink, with a heart and a tilted striped straw.
-const drink=group(desk).at(-1.94,.24,-.55);cyl(.23,.67,peach,[0,0,0],drink,.30);cyl(.3,.08,cream,[0,.345,0],drink);cyl(.06,.62,lilac,[.035,.62,0],drink).rotate(0,0,-.14);heart(.10,cream,[0,.02,.262],drink);for(let i=0;i<8;i++){let a=i*Math.PI/4;sphere(.046,pinkDark,[Math.cos(a)*.185,-.2+((i%2)*.08),Math.sin(a)*.185],drink)}
+const drink=group(desk).at(-1.94,.24,-.55);cyl(.255,.67,material(0xf6f0fb,.12,.08),[0,0,0],drink);const latte=group(drink).at(0,-.335,0);cyl(.262,.67,material(0xd7a98a,.3),[0,.335,0],latte);cyl(.264,.035,material(0xf3dccb,.35),[0,.655,0],latte);cyl(.3,.08,cream,[0,.345,0],drink);const straw=group(drink).at(.035,.62,0);cyl(.06,.62,lilac,[0,0,0],straw);straw.r=[0,0,-.14];heart(.10,cream,[0,.02,.275],drink);for(let i=0;i<8;i++){let a=i*Math.PI/4;sphere(.046,pinkDark,[Math.cos(a)*.232,-.27+((i%2)*.05),Math.sin(a)*.232],drink)}
 // Floating, chrome-edged collectibles: star, heart and a letter to open contact.
 const glints=[],shiny=(hex,rough=.1,metal=.45)=>{const m=material(hex,rough,metal,0);glints.push({m,base:metal,br:rough,seed:glints.length*1.7+.4,sp:.9+(glints.length%5)*.23});return m},gloss=material(0xffffff,.2,0,1),blob=(par,x,y,z,sx,sy,rz)=>{const b=mesh(sphereGeo,gloss,[x,y,z],par);b.s=[sx,sy,.02];b.r=[0,0,rz];b.cast=false;return b};const brandStar=float(star(.74,chrome,[-4.05,3.33,.0],art).rotate(.14,-.25,-.21),.7,.12);star(.58,shiny(0xffd36b,.07,.28),[-4.05,3.33,.2],art).rotate(.14,-.25,-.21); // secondary face moves with the main collectible below
 // Keep the inset face attached to its star instead of floating separately.
 const inset=art.children.pop();inset.p=[0,0,.15];inset.r=[0,0,0];inset.s=[.80,.80,.5];brandStar.add(inset);blob(inset,-.28,.34,.24,.2,.07,.75);blob(inset,.06,.66,.24,.07,.04,.75);
 const orbitG=group(art).at(-4.05,3.33,0).rotate(.52,.2,-.55),orbit=group(orbitG);torus(.99,.026,shiny(0xfff2fa,.06,.7),[0,0,0],orbit);sphere(.085,shiny(0xffd98a,.05,.6),[.99,0,0],orbit);sphere(.06,shiny(0xf7a8cc,.05,.45),[-.7,.7,0],orbit);sphere(.05,shiny(0xc9b0f2,.05,.45),[-.45,-.88,0],orbit);
 const sparkM=material(0xffffff,.2,0,1),sparks=[];[[-4.6,3.95,.5,.32],[-3.4,2.75,.6,.24],[-3.55,4.0,.4,.18],[3.15,4.45,.2,.26],[1.95,3.5,.3,.2],[2.95,3.3,.3,.16],[-1.2,4.6,.2,.18],[4.5,3.1,.6,.2]].forEach(([x,y,z,k],i)=>{const g=group(art).at(x,y,z);const a=mesh(geo.box(1,.12,.05,.05),sparkM,[0,0,0],g);a.cast=false;const b=mesh(geo.box(.12,1,.05,.05),sparkM,[0,0,0],g);b.cast=false;g.s=[0,0,0];sparks.push({n:g,k,seed:i*1.9,sp:1.1+(i%3)*.35})});
-const love=float(heart(.69,shiny(0xf7a6cf,.07,.1),[2.52,3.92,-.34],art).rotate(.12,-.32,.21),.8,.2);blob(love,-.5,.36,.26,.17,.075,.6);blob(love,-.24,.5,.26,.05,.035,.6);
+const love=float(heart(.69,shiny(0xf7a6cf,.07,.1),[2.52,3.92,-.34],art).rotate(.12,-.32,.21),.8,.2);floating.forEach(f=>{if(f.node===brandStar)f.spin=.35});blob(love,-.5,.36,.26,.17,.075,.6);blob(love,-.24,.5,.26,.05,.035,.6);
 const mail=group(art).at(4.27,2.39,.41).rotate(.12,-.2,-.15);box(1.12,.79,.18,.13,cream,[0,0,0],mail);line([[-.43,.25,.13],[0,-.03,.15],[.43,.25,.13]],.018,pinkDark,mail);heart(.19,pink,[0,-.02,.19],mail);float(mail,.8,.15);
 const award=group(art).at(-4.42,.87,.48).rotate(0,.14,0);cyl(.26,.13,purple,[0,0,0],award);cyl(.08,.53,gold,[0,.31,0],award);star(.38,gold,[0,.72,0],award).rotate(0,-.12,.07);
 // Satellite stars, glossy pearls, and a translucent-looking halo.
@@ -4146,12 +4159,12 @@ function reduced(){return document.body.classList.contains('motion-paused')}
 const easeBack=x=>{const c=1.9;return x<=0?0:x>=1?1:1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
 function render(now=performance.now()){
  const still=reduced();let fly=1;if(flyStart!==null&&!flyDone){fly=still?1:Math.min(1,Math.max(0,(now-flyStart-HOLD)/FLY));if(fly>=1)flyDone=true}else if(flyStart===null)fly=0;
- const e=fly<.5?4*fly*fly*fly:1-Math.pow(-2*fly+2,3)/2,calm=G.mode!=='idle',idle=still||calm?0:Math.sin(t*.23)*.04;
+ const e=fly<.5?4*fly*fly*fly:1-Math.pow(-2*fly+2,3)/2,calm=G.mode!=='idle',idle=still||calm?0:Math.sin(t*.23)*.07;
  art.r[1]=yaw+idle+(calm?0:parX*.12);art.r[0]=tilt+(calm?0:parY*.05);art.p[1]=0;
  const zf=.36+.64*e,zg=1-(layout()==='mobile'?.5:.66)*gz,focus=Math.max(1-e,gz);W.height=baseHeight*zf*zg;
  if(focus>.001&&computer.world){const MM=Play3D.M,ar=Math.max(.3,canvas.clientWidth/Math.max(1,canvas.clientHeight)),q=MM.point(MM.look(W.eye,W.target),MM.point(computer.world,[0,2.18,.722]));W.shiftX=bsx-focus*q[0]/(W.height*ar);W.shiftY=bsy-focus*q[1]/W.height}else{W.shiftX=bsx;W.shiftY=bsy}
  const since=flyStart===null?0:(now-flyStart-HOLD)/1000;
- floating.forEach(f=>{const k=still||flyDone?1:easeBack((since-f.delay)/.75);let pulse=1;if(f.node===love)pulse=1+(window.maluMusic?.level()||0)*.18;const pk=pins.find(p=>p.node===f.node)?.k||1;f.node.s=f.s.map(v=>v*Math.max(.001,k)*pulse*pk)});
+ floating.forEach(f=>{const k=still||flyDone?1:easeBack((since-f.delay)/.75);let pulse=1;if(f.node===love){const b=(t*1.15)%1,beat=Math.exp(-Math.pow((b-.08)/.05,2))+.6*Math.exp(-Math.pow((b-.26)/.05,2));pulse=1+beat*.07+(window.maluMusic?.level()||0)*.18}const pk=pins.find(p=>p.node===f.node)?.k||1;f.node.s=f.s.map(v=>v*Math.max(.001,k)*pulse*pk)});
  pins.forEach(p=>{const want=hovered===p?p.hs:1;p.k+=(want-p.k)*.18;if(p.node!==controller&&!floating.some(f=>f.node===p.node)){const mus=p.node===headphones?1+(window.maluMusic?.level()||0)*.07:1;p.node.s=p.base.map(v=>v*p.k*mus)}});
  W.night=document.body.classList.contains('night')?1:0;W.render();projectPins();sceneDirty=false}
 function frame(now){requestAnimationFrame(frame);if(document.hidden||!isVisible||document.body.classList.contains('app-open')||document.body.classList.contains('game-open')||flyStart===null){previousTime=now;return}if(now-last<30)return;last=now;let dt=Math.min((now-previousTime)/1000,.08);previousTime=now;const still=reduced();
@@ -4160,9 +4173,9 @@ function frame(now){requestAnimationFrame(frame);if(document.hidden||!isVisible|
  if(!still){t+=dt;const lvl=window.maluMusic?.level()||0;
   floating.forEach(f=>{f.node.p[1]=f.y+Math.sin(t*f.speed+f.seed)*f.amp;f.node.r[1]=f.spin?f.r[1]+t*f.spin:f.r[1]+Math.sin(t*f.speed*.65+f.seed)*.12;if(f.spin)f.node.r[2]=f.r[2]+Math.sin(t*f.speed+f.seed)*.18});glints.forEach(g=>{const w=Math.pow(Math.max(0,Math.sin(t*g.sp+g.seed)),8);g.m.rough=Math.max(.02,g.br-w*.05);g.m.emit=w*.18});
   coins.forEach((c,i)=>c.r[1]=t*(1.6+i*.3)+i);
-  fans.forEach((f,i)=>f.r[2]=t*(i?-1.1:1.0)*(1+lvl));orbit.r[2]=t*1.4;orbitG.r[1]=.2+t*.9;orbitG.r[0]=.52+Math.sin(t*.5)*.18;sparks.forEach(sp=>{const w=Math.pow(Math.max(0,Math.sin(t*sp.sp+sp.seed)),6);sp.n.s=[w*sp.k*1.6,w*sp.k*1.6,w*sp.k*1.6];sp.n.r[2]=t*.8+sp.seed});
-  if(Math.random()<dt*15){const k=keys[Math.floor(Math.random()*keys.length)];k.press=1}
-  keys.forEach(k=>{if(k.press>0){k.press=Math.max(0,k.press-dt*6);k.p[1]=k.by-.055*Math.sin(k.press*Math.PI)}});
+  fans.forEach((f,i)=>f.r[2]=t*(i?-1.1:1.0)*(1+lvl));orbit.r[2]=t*2.1;{const ph=t%16,ez=x=>x<0?0:x>1?1:x*x*(3-2*x);let L;if(ph<12){const n=Math.floor(ph/2),f=ez(((ph%2)-.2)/.7);L=1-.135*(n+f)}else if(ph<13)L=.19;else L=.19+.81*ez((ph-13)/1.6);latte.s=[1,Math.max(.03,L),1];const sip=ph<12&&(ph%2)>.2&&(ph%2)<.9?Math.sin(((ph%2)-.2)/.7*Math.PI):0;straw.p=[.035,.62-sip*.05,0];straw.r=[0,0,-.14+sip*.06]}{const lv=window.maluMusic?.level()||0,sp=window.maluMusic&&window.maluMusic.on?1.1:.55;waves.forEach(w=>{const k=(t*sp+w.ph)%1,sc=(.95+k*.75*(1+lv*.8))*(1-Math.pow(k,6));w.g.s=[sc,sc,1];w.g.p[2]=.78+k*.55})}orbitG.r[1]=.2+t*.9;orbitG.r[0]=.52+Math.sin(t*.5)*.18;sparks.forEach(sp=>{const w=Math.pow(Math.max(0,Math.sin(t*sp.sp+sp.seed)),6);sp.n.s=[w*sp.k*1.6,w*sp.k*1.6,w*sp.k*1.6];sp.n.r[2]=t*.8+sp.seed});
+  typeT-=dt;if(typeT<=0){if(typing){typing=false;typeT=.7+Math.random()*1.4}else{typing=true;typeT=1.2+Math.random()*2.2}}if(typing){keyT-=dt;if(keyT<=0){keyT=.07+Math.random()*.09;const k=Math.random()<.14?keys[keys.length-1]:keys[Math.floor(Math.random()*(keys.length-1))];k.press=1}}
+  keys.forEach(k=>{if(k.press>0){k.press=Math.max(0,k.press-dt*6);k.p[1]=k.by-.07*Math.sin(k.press*Math.PI)}});
   const wantLift=hovered&&hovered.node===controller?1:0;lift+=(wantLift-lift)*.12;
   if(t>nextRumble){rumble=.45;nextRumble=t+7+Math.random()*5}rumble=Math.max(0,rumble-dt);const j=rumble>0?Math.sin(t*90)*.012*(rumble/.45):0;
   controller.p=[ctrlBase.p[0]+j,ctrlBase.p[1]+lift*.38+Math.abs(j)*.4,ctrlBase.p[2]-j*.6];controller.r=[ctrlBase.r[0]+lift*.42,ctrlBase.r[1]+lift*Math.sin(t*2.2)*.25,ctrlBase.r[2]+lift*Math.sin(t*3)*.12+j*2];
@@ -4252,4 +4265,44 @@ canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();document.body.
   }
   addEventListener('malu:levelclear',e=>{q.push(e.detail);show()});
 })();
-</script></body></html>
+</script>
+<script>
+/* =================== v25: warp jump through a pastel universe after the die =================== */
+(function(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const w=document.createElement('div');w.className='warp';w.setAttribute('aria-hidden','true');
+  w.innerHTML='<canvas></canvas><div class="warp-t"><small>ENTERING</small><b>MALU</b><em>creative universe</em></div>';document.body.append(w);
+  const cv=w.querySelector('canvas'),cx=cv.getContext('2d'),tS=w.querySelector('small'),tB=w.querySelector('b'),tE=w.querySelector('em'),COL=['#ffffff','#f7c6e0','#d9c8ff','#bfe3ff','#c9f0e1','#ffe6a8'];
+  window.maluWarpMs=1700;
+  addEventListener('malu:enter',()=>{
+    if(document.body.classList.contains('motion-paused')){window.maluWarpMs=40;return}
+    const es=document.documentElement.lang==='es';w.querySelector('small').textContent=es?'ENTRANDO EN':'ENTERING';w.querySelector('em').textContent=es?'universo creativo':'creative universe';
+    const dpr=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0);
+    const N=innerWidth<761?260:520,st=[];for(let i=0;i<N;i++)st.push({a:Math.random()*Math.PI*2,d:Math.random()*.9+.02,z:Math.random(),c:COL[i%COL.length],s:Math.random()*1.4+.5});
+    const neb=[['rgba(242,167,200,.22)',.3,.35],['rgba(199,174,242,.22)',.7,.6],['rgba(168,189,244,.18)',.5,.8]];
+    w.classList.remove('on');void w.offsetWidth;w.classList.add('on');
+    const t0=performance.now();let last=t0;
+    (function f(now){const t=(now-t0)/1000,dt=Math.min(.05,(now-last)/1000);last=now;
+      // speed ramps up into hyperspace, then eases as we arrive
+      const v=t<1.1?.25+Math.pow(t/1.1,2.2)*3.6:3.85-Math.min(1,(t-1.1)/.9)*2.4;
+      cx.fillStyle='rgba(20,14,36,'+(t<.1?1:.38)+')';cx.fillRect(0,0,W,H);
+      neb.forEach(([c,x,y],i)=>{const r=Math.max(W,H)*(.35+.1*Math.sin(t*1.3+i));const g=cx.createRadialGradient(W*x,H*y,0,W*x,H*y,r);g.addColorStop(0,c);g.addColorStop(1,'rgba(0,0,0,0)');cx.fillStyle=g;cx.fillRect(0,0,W,H)});
+      const ox=W/2,oy=H/2,R=Math.hypot(W,H)/2,rot=t*.25;
+      st.forEach(p=>{p.z+=dt*v*.55;if(p.z>1){p.z=p.z%1;p.a=Math.random()*Math.PI*2;p.d=Math.random()*.9+.02}
+        const k=p.d/(1.02-p.z),k2=p.d/(1.02-Math.max(0,p.z-dt*v*.55*(1+v*2.2))),a=p.a+rot;
+        const x1=ox+Math.cos(a)*k*R*.32,y1=oy+Math.sin(a)*k*R*.32,x0=ox+Math.cos(a)*k2*R*.32,y0=oy+Math.sin(a)*k2*R*.32;
+        cx.strokeStyle=p.c;cx.globalAlpha=Math.min(1,p.z*1.6);cx.lineWidth=p.s*(.4+p.z*2.2);cx.lineCap='round';cx.beginPath();cx.moveTo(x0,y0);cx.lineTo(x1,y1);cx.stroke()});
+      cx.globalAlpha=1;
+      // title slam, subtitle fade and the final flash-through, all on the same clock as the stars
+      const cl=x=>Math.max(0,Math.min(1,x)),back=x=>{const c=2.2;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+      const a1=cl((t-.15)/.45),a2=cl((t-.45)/.7),a3=cl((t-.75)/.5),o=cl((t-1.55)/.55),ch=6*(1-a2)+2.5;
+      tS.style.opacity=a1;tS.style.transform='translateY('+(8*(1-a1))+'px)';
+      tB.style.opacity=cl(a2*2.5);tB.style.transform='scale('+(2.6-1.6*back(a2))+')';tB.style.filter='blur('+(10*(1-cl(a2*2)))+'px) drop-shadow('+(-ch)+'px 0 0 rgba(118,182,255,.75)) drop-shadow('+ch+'px 0 0 rgba(255,92,166,.65))';
+      tE.style.opacity=a3;tE.style.transform='translateY('+(8*(1-a3))+'px)';
+      w.style.opacity=1-o*o;w.style.transform='scale('+(1+o*.6)+')';w.style.filter='brightness('+(1+Math.sin(Math.min(o,1)*Math.PI*.5)*1.5)+')';
+      if(t<2.15)requestAnimationFrame(f);else{w.classList.remove('on');w.style.cssText='';cx.clearRect(0,0,W,H)}
+    })(t0);
+  });
+})();
+</script>
+</body></html>
