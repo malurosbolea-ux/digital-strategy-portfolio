@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buen Rollo · obrador de rollos de canela</title>
+<meta name="claude:search" content="Tienda online de una marca ficticia de rollos de canela, Buen Rollo, pensada como proyecto de portfolio. Al hacer scroll un rollo de canela se desenrolla en vídeo, el proceso avanza en horizontal y el glaseado cae al ritmo del scroll. Se pueden ver los sabores, montar una caja de seis, llenar el carrito y simular un pedido. Estética rosa pastel, tipografía serif en cursiva, parecida a una web de pastelería premium.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="hero/001.webp">
+<style>
+/* VOICE: cercana, golosa y con guasa murciana; una pastelería de autor que no se toma demasiado en serio
+   IDEA: la web es un rollo de canela: el scroll lo desenrolla, lo glasea y lo mete en su caja
+   PICTURE: vídeo del rollo desenrollándose fotograma a fotograma con el scroll, a pantalla completa
+   COLOUR and TYPE: rosa palo del vídeo, chocolate como tinta, frambuesa de acento, pistacho de apoyo; Instrument Serif cursiva + Figtree
+   LAYOUT: tramos fijados que avanzan con el scroll (hero, proceso en horizontal, glaseado) entre bandas de tienda a todo ancho */
+:root{color-scheme:light dark;
+--bg:light-dark(#f8ecea,#1c110f);--bg2:light-dark(#f1dcd9,#2a1916);--card:light-dark(#fff8f6,#2a1a17);
+--ink:light-dark(#2b1712,#f7e4e0);--soft:light-dark(#6e4b42,#c9aaa2);--line:light-dark(#2b17121f,#f7e4e01f);
+--rose:#e3b6b3;--berry:#d93f74;--berry2:light-dark(#b8285a,#ff7aa5);--pista:#b8c98b;--cin:#a5582c;--prod:#eecfd3;
+--serif:"Instrument Serif",Georgia,serif;--sans:"Figtree",system-ui,sans-serif;--r:22px;--ease:cubic-bezier(.2,.8,.2,1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased;transition:background .6s,color .6s}
+h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.02;margin:0;text-wrap:balance;letter-spacing:-.01em}
+h2{font-size:clamp(40px,6.2vw,88px)}h2 em,h1 em{color:var(--berry2)}
+p{margin:0 0 1em}a{color:inherit}img{display:block;max-width:100%}
+button{font:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(5vw,18px)}
+.band{padding:clamp(70px,10vw,150px) 0}
+.lede{font-size:clamp(17px,1.5vw,20px);color:var(--soft);max-width:56ch}
+.btn{display:inline-flex;align-items:center;gap:.6em;min-height:48px;padding:0 24px;border-radius:99px;border:0;background:var(--ink);color:var(--bg);font-weight:700;font-size:15px;text-decoration:none;transition:transform .3s var(--ease),background .3s}
+.btn:hover{transform:translateY(-2px)}.btn.alt{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}.btn.berry{background:var(--berry);color:#fff}
+:focus-visible{outline:3px solid var(--berry);outline-offset:3px;border-radius:8px}
+.small{font-size:13px;color:var(--soft)}
+.rv{opacity:0;transform:translateY(40px);transition:opacity 1s var(--ease),transform 1s var(--ease)}.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<!-- ============ LOADER ============ -->
+<style>
+#loader{position:fixed;inset:0;z-index:100;background:var(--rose);display:grid;place-items:center;color:#2b1712;transition:clip-path 1.1s cubic-bezier(.8,0,.2,1)}
+#loader.out{clip-path:inset(0 0 100% 0)}
+.ld{display:grid;justify-items:center;gap:18px;text-align:center}
+.ld svg{width:92px;height:92px;animation:spin 2.4s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ld b{font:italic 400 clamp(44px,7vw,80px)/1 var(--serif)}
+.ldbar{width:min(260px,60vw);height:3px;background:#2b171222;border-radius:3px;overflow:hidden}
+.ldbar i{display:block;height:100%;width:0;background:#2b1712;transition:width .2s}
+.ld small{font-size:13px;letter-spacing:.02em}
+</style>
+<div id="loader" aria-live="polite">
+  <div class="ld">
+    <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 50m0 0a4 4 0 1 1 8 0a12 12 0 1 1-20 0a20 20 0 1 1 36 0a28 28 0 1 1-52 0a36 36 0 1 1 68 0" fill="none" stroke="#2b1712" stroke-width="5" stroke-linecap="round"/></svg>
+    <b>Buen rollo</b>
+    <div class="ldbar"><i id="ldi"></i></div>
+    <small id="ldt" data-en="Preheating the oven… 0%">Precalentando el horno… 0%</small>
+  </div>
+</div>
+
+<!-- ============ CURSOR + PROGRESO ============ -->
+<style>
+.cur{position:fixed;left:0;top:0;z-index:90;pointer-events:none;border-radius:50%;display:none}
+.cur.dot{width:8px;height:8px;background:var(--berry)}
+.cur.ring{width:44px;height:44px;border:1.5px solid var(--ink);display:none;place-items:center;font:700 11px var(--sans);color:var(--bg);transition:width .35s var(--ease),height .35s var(--ease),background .35s,border-color .35s}
+.cur.ring.big{width:86px;height:86px;background:var(--ink);border-color:var(--ink)}
+.cur.ring.hov{width:64px;height:64px;border-color:var(--berry)}
+@media (pointer:fine){.cur.dot{display:block}.cur.ring{display:grid}}
+#prog{position:fixed;right:18px;bottom:18px;z-index:40;width:62px;height:62px;border-radius:50%;border:0;background:var(--card);box-shadow:0 10px 30px #2b171226;display:grid;place-items:center;padding:0}
+#prog svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+#prog .roll{width:30px;height:30px}
+</style>
+<div class="cur dot" id="cd"></div><div class="cur ring" id="cr"></div>
+<button id="prog" aria-label="Volver arriba" data-en-al="Back to top">
+  <svg viewBox="0 0 62 62" aria-hidden="true"><circle cx="31" cy="31" r="28" fill="none" stroke="var(--line)" stroke-width="3"/><circle id="progc" cx="31" cy="31" r="28" fill="none" stroke="var(--berry)" stroke-width="3" stroke-linecap="round" stroke-dasharray="176" stroke-dashoffset="176"/></svg>
+  <svg class="roll" id="progr" viewBox="0 0 100 100" style="position:static;transform:none" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="#d9a06a"/><path d="M50 50a5 5 0 1 1 10 0a14 14 0 1 1-24 0a22 22 0 1 1 40 0a30 30 0 1 1-56 0" fill="none" stroke="#7a3d1c" stroke-width="6" stroke-linecap="round"/></svg>
+</button>
+
+<!-- ============ HEADER ============ -->
+<style>
+header{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;gap:20px;padding:14px max(4vw,16px);transition:background .4s,backdrop-filter .4s,transform .5s var(--ease),color .4s}
+header.solid{background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+header.hide{transform:translateY(-110%)}
+header.onhero{color:#2b1712}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font:italic 400 30px/1 var(--serif);white-space:nowrap}
+.logo svg{width:30px;height:30px}
+.tag{font-size:12.5px;line-height:1.25;opacity:.8;margin-left:8px}
+nav.main{display:flex;gap:4px;margin-left:auto}
+nav.main a{text-decoration:none;font-weight:600;font-size:14.5px;padding:10px 14px;border-radius:99px;position:relative}
+nav.main a::after{content:"";position:absolute;left:14px;right:14px;bottom:6px;height:1.5px;background:currentColor;transform:scaleX(0);transform-origin:right;transition:transform .4s var(--ease)}
+nav.main a:hover::after{transform:scaleX(1);transform-origin:left}
+.hbtn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:99px;border:1.5px solid currentColor;background:transparent;font-weight:700;font-size:14px;white-space:nowrap}
+.hbtn.cart{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+header.onhero .hbtn.cart{background:#2b1712;color:#f8ecea;border-color:#2b1712}
+.cnt{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:11px;background:var(--berry);color:#fff;font-size:12px;padding:0 6px}
+.cnt.pop{animation:pop .5s var(--ease)}@keyframes pop{40%{transform:scale(1.45)}}
+.moon{width:18px;height:18px}
+#menuBtn{display:none}
+@media(max-width:980px){nav.main,.tag{display:none}#menuBtn{display:inline-flex;margin-left:auto}.hbtn .lbl{display:none}}
+#mnav{position:fixed;inset:0;z-index:49;background:var(--rose);color:#2b1712;display:flex;flex-direction:column;justify-content:center;padding:90px 8vw 40px;gap:4px;clip-path:circle(0% at 100% 0);transition:clip-path .8s cubic-bezier(.8,0,.2,1);visibility:hidden}
+#mnav.open{clip-path:circle(150% at 100% 0);visibility:visible}
+#mnav a{font:italic 400 clamp(44px,12vw,72px)/1.1 var(--serif);text-decoration:none}
+</style>
+<header id="hdr" class="onhero">
+  <a class="logo" href="#top" aria-label="Buen Rollo, inicio">
+    <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 50a5 5 0 1 1 10 0a14 14 0 1 1-24 0a22 22 0 1 1 40 0a30 30 0 1 1-56 0a38 38 0 1 1 72 0" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"/></svg>
+    Buen rollo
+  </a>
+  <span class="tag" data-en="Cinnamon roll&lt;br&gt;bakery, Murcia">Obrador de rollos<br>de canela, Murcia</span>
+  <nav class="main" aria-label="Principal">
+    <a href="#carta" data-en="Menu">Carta</a><a href="#proceso" data-en="Process">Proceso</a><a href="#caja" data-en="Your box">Tu caja</a><a href="#obrador" data-en="Bakery">Obrador</a><a href="#tiendas" data-en="Shops">Tiendas</a>
+  </nav>
+  <button class="hbtn" id="langBtn" aria-label="Switch language" title="English / Español"><span id="langLbl">ES</span></button>
+  <button class="hbtn" id="night" aria-pressed="false" title="Modo insomnio">
+    <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg><span class="lbl" data-en="Insomnia mode">Modo insomnio</span>
+  </button>
+  <button class="hbtn cart" id="cartBtn" aria-label="Abrir carrito" data-en-al="Open cart"><span class="lbl" data-en="Cart">Carrito</span><span class="cnt" id="cnt">0</span></button>
+  <button class="hbtn" id="menuBtn" aria-expanded="false" aria-controls="mnav" data-en="Menu">Menú</button>
+</header>
+<nav id="mnav" aria-label="Menú móvil">
+  <a href="#carta" data-en="Menu">Carta</a><a href="#proceso" data-en="Process">Proceso</a><a href="#caja" data-en="Your box">Tu caja</a><a href="#obrador" data-en="Bakery">Obrador</a><a href="#tiendas" data-en="Shops">Tiendas</a><a href="#club" data-en="Club">Club</a>
+</nav>
+
+<main id="top">
+<!-- ============ HERO: EL ROLLO SE DESENROLLA ============ -->
+<style>
+#hero{height:420vh;position:relative;background:#e2b4b2}
+.stick{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+#hc{position:absolute;inset:0;width:100%;height:100%}
+.vig{position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 45%,transparent 55%,#d9a4a3 100%);pointer-events:none}
+.grain{position:absolute;inset:-50%;opacity:.12;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:grain 1s steps(4) infinite}
+@keyframes grain{25%{transform:translate(3%,-4%)}50%{transform:translate(-5%,2%)}75%{transform:translate(4%,5%)}}
+.hx{position:absolute;inset:0;color:#2b1712;pointer-events:none}
+.beat{isolation:isolate;position:absolute;left:max(5vw,18px);bottom:clamp(40px,9vh,110px);max-width:min(760px,90vw);opacity:0;transform:translateY(30px);transition:opacity .7s var(--ease),transform .9s var(--ease)}
+.beat.on{opacity:1;transform:none}
+.beat h1{font-size:clamp(56px,9.4vw,150px);line-height:.92}
+.beat h1 .ln{display:block;overflow:hidden}.beat h1 .ln span{display:block;transform:translateY(105%);transition:transform 1.1s var(--ease)}
+.beat.on h1 .ln span{transform:none}.beat.on h1 .ln:nth-child(2) span{transition-delay:.08s}
+.beat::before{content:"";position:absolute;inset:-18% -14%;z-index:-1;background:radial-gradient(closest-side,#f2cfcdee,#f2cfcd99 55%,transparent);filter:blur(10px)}
+.beat p{font-size:clamp(17px,1.6vw,21px);max-width:34ch;margin:18px 0 0}
+.beat.r{left:auto;right:max(5vw,18px);text-align:right}.beat.r p{margin-left:auto}
+.hmeta{position:absolute;top:clamp(90px,14vh,130px);right:max(5vw,18px);text-align:right;font-size:13px;line-height:1.35}
+.hmeta b{display:block;font:italic 400 clamp(46px,6vw,84px)/1 var(--serif)}
+.hint{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);font-size:13px;display:flex;flex-direction:column;align-items:center;gap:8px;transition:opacity .4s}
+.hint i{width:1.5px;height:44px;background:#2b171255;position:relative;overflow:hidden}
+.hint i::after{content:"";position:absolute;left:0;top:-50%;width:100%;height:50%;background:#2b1712;animation:drip 1.6s var(--ease) infinite}
+@keyframes drip{to{top:100%}}
+.hside{position:absolute;left:max(5vw,18px);top:clamp(90px,14vh,130px);font-size:13px;line-height:1.35}
+@media(max-width:600px){.hmeta{top:auto;bottom:auto;top:84px}.hside{display:none}.beat{bottom:70px}}
+</style>
+<section id="hero" aria-label="Portada">
+  <div class="stick">
+    <canvas id="hc" aria-label="Rollo de canela que se desenrolla al hacer scroll" data-en-al="Cinnamon roll unrolling as you scroll" role="img"></canvas>
+    <div class="vig"></div><div class="grain"></div>
+    <div class="hx">
+      <div class="hside" data-en="/ Baked before dawn&lt;br&gt;in Murcia, for&lt;br&gt;every early riser./">/ Hecho de madrugada<br>en Murcia, para<br>todo el que madruga./</div>
+      <div class="hmeta" data-en="&lt;b id=&quot;turns&quot;&gt;3.0&lt;/b&gt;turns of cinnamon&lt;br&gt;per roll"><b id="turns">3,0</b>vueltas de canela<br>por rollo</div>
+      <div class="beat on" id="b1" data-en="&lt;h1&gt;&lt;span class=&quot;ln&quot;&gt;&lt;span&gt;Unroll&lt;/span&gt;&lt;/span&gt;&lt;span class=&quot;ln&quot;&gt;&lt;span&gt;&lt;em&gt;slowly.&lt;/em&gt;&lt;/span&gt;&lt;/span&gt;&lt;/h1&gt;&lt;p&gt;Scroll gently and watch. Every roll opens layer by layer, just like you on a Monday.&lt;/p&gt;"><h1><span class="ln"><span>Desenróllate</span></span><span class="ln"><span><em>despacito.</em></span></span></h1><p>Baja con calma y mira lo que pasa. Aquí cada rollo se abre capa a capa, como tú los lunes.</p></div>
+      <div class="beat r" id="b2" data-en="&lt;h1&gt;&lt;span class=&quot;ln&quot;&gt;&lt;span&gt;18 hours&lt;/span&gt;&lt;/span&gt;&lt;span class=&quot;ln&quot;&gt;&lt;span&gt;&lt;em&gt;of patience.&lt;/em&gt;&lt;/span&gt;&lt;/span&gt;&lt;/h1&gt;&lt;p&gt;Sourdough, slow cold fermentation and real butter. Fast is for wifi.&lt;/p&gt;"><h1><span class="ln"><span>18 horas</span></span><span class="ln"><span><em>de paciencia.</em></span></span></h1><p>Masa madre, fermentación lenta en frío y mantequilla de verdad. Lo rápido, para el wifi.</p></div>
+      <div class="beat" id="b3" data-en="&lt;h1&gt;&lt;span class=&quot;ln&quot;&gt;&lt;span&gt;Three turns&lt;/span&gt;&lt;/span&gt;&lt;span class=&quot;ln&quot;&gt;&lt;span&gt;&lt;em&gt;of cinnamon.&lt;/em&gt;&lt;/span&gt;&lt;/span&gt;&lt;/h1&gt;&lt;p&gt;Ceylon cinnamon, brown sugar and icing that finds every gap. Now, the menu.&lt;/p&gt;"><h1><span class="ln"><span>Tres vueltas</span></span><span class="ln"><span><em>de canela.</em></span></span></h1><p>Canela de Ceilán, azúcar moreno y un glaseado que se mete en cada hueco. Ahora te enseñamos la carta.</p></div>
+      <div class="hint" id="hint" data-en="scroll down, it unrolls&lt;i&gt;&lt;/i&gt;">baja, que se desenrolla<i></i></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CINTA ============ -->
+<style>
+.ribbon{background:var(--ink);color:var(--bg);padding:20px 0;overflow:hidden;transform:rotate(-2deg) scale(1.04);margin:-30px 0 0;position:relative;z-index:2}
+.ribbon.b2{background:var(--berry);color:#fff;transform:rotate(1.6deg) scale(1.04);margin:-14px 0 0;z-index:1}
+.rtrack{display:flex;width:max-content;will-change:transform}
+.rtrack span{font:italic 400 clamp(34px,4.6vw,64px)/1 var(--serif);white-space:nowrap;display:flex;align-items:center;gap:.5em;padding-right:.5em}
+.rtrack svg{width:.8em;height:.8em;flex:none}
+</style>
+<div class="ribbon" aria-hidden="true"><div class="rtrack" id="rt1"></div></div>
+<div class="ribbon b2" aria-hidden="true"><div class="rtrack" id="rt2"></div></div>
+
+<!-- ============ CARTA ============ -->
+<style>
+#carta{padding-top:clamp(90px,12vw,170px)}
+.head{display:flex;justify-content:space-between;align-items:end;gap:30px;flex-wrap:wrap;margin-bottom:40px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{min-height:44px;padding:0 18px;border-radius:99px;border:1.5px solid var(--line);background:transparent;font-weight:600;font-size:14.5px;transition:background .3s,color .3s,border-color .3s}
+.chip:hover{border-color:var(--ink)}.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(14px,2vw,26px)}
+@media(max-width:1060px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pc{position:relative;border-radius:var(--r);background:var(--card);overflow:hidden;display:flex;flex-direction:column;transition:transform .5s var(--ease),box-shadow .5s,opacity .5s;box-shadow:0 1px 0 var(--line)}
+.pc:hover{transform:translateY(-6px);box-shadow:0 26px 50px -20px #6e2a3a55}
+.pc.gone{display:none}
+.pimg{aspect-ratio:1;background:#eed2d5;position:relative;overflow:hidden;border:0;padding:0;width:100%}
+.pimg img{width:100%;height:100%;object-fit:cover;transform:scale(1.22);will-change:transform}
+.badge{position:absolute;top:12px;left:12px;background:var(--ink);color:var(--bg);font-size:12px;font-weight:700;padding:6px 11px;border-radius:99px}
+.badge.b{background:var(--berry);color:#fff}
+.pb{padding:16px 18px 18px;display:flex;flex-direction:column;gap:6px;flex:1}
+.pb h3{font-size:clamp(25px,2.3vw,31px)}
+.pb p{font-size:14.5px;color:var(--soft);margin:0;flex:1}
+.prow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px}
+.price{font-weight:800;font-size:18px;white-space:nowrap}
+.add{width:46px;height:46px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:24px;line-height:1;transition:transform .4s var(--ease),background .3s}
+.add:hover{transform:rotate(90deg);background:var(--berry)}
+@media(max-width:520px){.pb{padding:12px}.pb p{display:none}.price{font-size:16px}.add{width:44px;height:44px}}
+</style>
+<section id="carta" class="band">
+  <div class="wrap">
+    <div class="head rv">
+      <div><h2 data-en="The &lt;em&gt;menu&lt;/em&gt;">La <em>carta</em></h2><p class="lede" data-en="Eight rolls, baked fresh every morning. Tap one to see it up close, pick a size or check the allergens.">Ocho rollos fijos, horneados cada mañana. Pulsa uno para verlo de cerca, elegir tamaño o leer los alérgenos.</p></div>
+      <div class="chips" role="group" aria-label="Filtrar sabores" id="chips"></div>
+    </div>
+    <div class="grid" id="grid"></div>
+    <p class="small" style="margin-top:22px" data-en="Buen Rollo is a fictional brand created for a portfolio project: prices, addresses and orders are for demo purposes only.">Buen Rollo es una marca ficticia creada para un proyecto de portfolio: precios, direcciones y pedidos son de demostración.</p>
+  </div>
+</section>
+
+<!-- ============ PROCESO HORIZONTAL ============ -->
+<style>
+#proceso{position:relative;height:500vh;background:var(--bg2)}
+#proceso .stick{display:flex;flex-direction:column;justify-content:center}
+.ptop{position:absolute;top:clamp(86px,12vh,120px);left:max(5vw,18px);right:max(5vw,18px);display:flex;justify-content:space-between;align-items:end;gap:20px}
+.clock{font:italic 400 clamp(44px,6vw,92px)/1 var(--serif);color:var(--berry2);font-variant-numeric:tabular-nums}
+.ptrack{display:flex;gap:clamp(18px,3vw,40px);padding:0 max(5vw,18px);will-change:transform;margin-top:clamp(70px,10vh,100px)}
+.step{flex:none;width:min(78vw,860px);display:grid;grid-template-columns:1.2fr 1fr;gap:clamp(16px,2.6vw,36px);align-items:center}
+.step figure{margin:0;border-radius:var(--r);overflow:hidden;aspect-ratio:4/3.2;background:var(--rose)}
+.step figure img{width:100%;height:100%;object-fit:cover;transform:scale(1.15);will-change:transform}
+.step .t{font-weight:800;font-size:14px;color:var(--berry2);font-variant-numeric:tabular-nums}
+.step h3{font-size:clamp(40px,5vw,72px);margin:6px 0 14px}
+.step p{color:var(--soft);max-width:36ch}
+.step.end{width:min(70vw,620px);display:block}
+.step.end h3{font-size:clamp(52px,7vw,110px)}
+.pbar{position:absolute;left:max(5vw,18px);right:max(5vw,18px);bottom:clamp(26px,6vh,56px);height:2px;background:var(--line)}
+.pbar i{position:absolute;left:0;top:0;bottom:0;background:var(--ink);width:0}
+@media(max-width:700px){.step{grid-template-columns:1fr;width:82vw}.step figure{aspect-ratio:16/11}.step h3{font-size:44px;margin:4px 0 8px}.step p{font-size:15.5px}.ptrack{margin-top:60px}}
+</style>
+<section id="proceso" aria-label="Cómo se hace un rollo">
+  <div class="stick">
+    <div class="ptop"><h2 style="font-size:clamp(36px,4.6vw,66px)" data-en="One roll, &lt;em&gt;before dawn&lt;/em&gt;">Un rollo, <em>de madrugada</em></h2><div class="clock" id="clock" aria-hidden="true">04:00</div></div>
+    <div class="ptrack" id="ptrack">
+      <article class="step"><figure><img src="img/masa.webp" alt="Manos estirando masa con un rodillo de madera sobre mármol" loading="lazy"></figure><div><span class="t">04:00</span><h3 data-en="Roll out">Estirar</h3><p data-en="Strong flour, butter and a sourdough starter that has been with us longer than some exes. Eighteen hours in the cold, and you can tell.">Harina de fuerza, mantequilla y una masa madre que lleva con nosotras más que algunos ex. Ha pasado 18 horas en frío y se nota.</p></div></article>
+      <article class="step"><figure><img src="img/untar.webp" alt="Espátula extendiendo mantequilla de canela sobre la masa" loading="lazy"></figure><div><span class="t">04:40</span><h3 data-en="Spread">Untar</h3><p data-en="Butter, brown sugar and Ceylon cinnamon, edge to edge. Generously, because this is not a diet.">Mantequilla, azúcar moreno y canela de Ceilán, de borde a borde. Sin escatimar, que esto no es una dieta.</p></div></article>
+      <article class="step"><figure><img src="img/enrollar.webp" alt="Manos enrollando la masa untada en espiral" loading="lazy"></figure><div><span class="t">05:10</span><h3 data-en="Roll up">Enrollar</h3><p data-en="Here is the trick: tight but not smothering, like a good hug. Three turns, then slice.">El truco está aquí: apretado pero sin agobiar, como un buen abrazo. Tres vueltas y a cortar.</p></div></article>
+      <article class="step"><figure><img src="img/horno.webp" alt="Bandeja de rollos de canela saliendo de un horno rosa" loading="lazy"></figure><div><span class="t">06:00</span><h3 data-en="Bake">Hornear</h3><p data-en="Eighteen minutes at 180 °C. At that hour the whole street smells like Sunday, even on a Tuesday.">Dieciocho minutos a 180 grados. A esa hora el barrio entero huele a domingo, aunque sea martes.</p></div></article>
+      <article class="step end"><span class="t">06:25</span><h3 data-en="And the icing, &lt;em&gt;you pour it.&lt;/em&gt;">Y el glaseado, <em>lo echas tú.</em></h3><p data-en="Keep going. The more you scroll, the more icing.">Sigue bajando. Cuanto más scroll, más glaseado.</p></article>
+    </div>
+    <div class="pbar"><i id="pbar"></i></div>
+  </div>
+</section>
+
+<!-- ============ GLASEADO ============ -->
+<style>
+#glaseado{height:300vh;position:relative;background:#c79e9d}
+#gc{position:absolute;inset:0;width:100%;height:100%}
+.gx{position:absolute;inset:0;color:#fff;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(90px,13vh,130px) max(5vw,18px) clamp(30px,6vh,60px);pointer-events:none;text-shadow:0 2px 30px #5a2a2a55}
+.gx h2{font-size:clamp(48px,8vw,128px);max-width:9ch}
+.gpct{font:italic 400 clamp(80px,15vw,240px)/.8 var(--serif);font-variant-numeric:tabular-nums;align-self:flex-end}
+.gfoot{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap}
+.gfoot p{max-width:32ch;margin:0;font-size:17px}
+</style>
+<section id="glaseado" aria-label="Glaseado al ritmo del scroll">
+  <div class="stick">
+    <canvas id="gc" role="img" aria-label="Glaseado de vainilla cayendo sobre un rollo de canela"></canvas>
+    <div class="gx">
+      <h2 data-en="Icing, &lt;em style=&quot;color:#fff&quot;&gt;live&lt;/em&gt;">Glaseado <em style="color:#fff">en directo</em></h2>
+      <div class="gfoot"><p data-en="Bourbon vanilla, brown butter and a pinch of salt. It pours as you scroll: you are literally in charge.">Vainilla bourbon, mantequilla tostada y una pizca de sal. Va cayendo según bajas: literal, tú mandas.</p><div class="gpct"><span id="gpct">0</span>%</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ARMA TU CAJA ============ -->
+<style>
+#caja{background:var(--bg)}
+.bx{display:grid;grid-template-columns:1.05fr 1fr;gap:clamp(28px,5vw,80px);align-items:center}
+@media(max-width:900px){.bx{grid-template-columns:1fr}}
+.box{position:relative;border-radius:28px;background:linear-gradient(160deg,#f4c9cf,#e8aab4);padding:clamp(16px,2.4vw,28px);box-shadow:0 40px 80px -30px #8f3a4f77,inset 0 2px 0 #fff8;transform-style:preserve-3d}
+.box::before{content:"Buen rollo";position:absolute;top:-36px;left:22px;font:italic 400 26px/1 var(--serif);color:var(--soft)}
+.slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1.6vw,18px);background:#fff6f4;border-radius:18px;padding:clamp(10px,1.6vw,18px)}
+.slot{aspect-ratio:1;border-radius:50%;border:2px dashed #c98a95;display:grid;place-items:center;position:relative;background:#fbe9e9;padding:0;color:#a0566a;font-size:13px;font-weight:700}
+.slot img{position:absolute;inset:-6%;width:112%;height:112%;object-fit:cover;border-radius:50%;animation:drop .6s var(--ease)}
+.slot.full{border-color:transparent}
+.slot .x{position:absolute;top:2px;right:2px;width:28px;height:28px;border-radius:50%;background:#2b1712;color:#fff;display:none;place-items:center;font-size:16px;z-index:2}
+.slot.full:hover .x,.slot.full:focus-visible .x{display:grid}
+@keyframes drop{from{transform:translateY(-60px) rotate(-90deg) scale(.6);opacity:0}}
+.flav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:24px 0}
+@media(max-width:520px){.flav{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.fb{border:1.5px solid var(--line);background:var(--card);border-radius:16px;padding:8px 8px 10px;display:grid;justify-items:center;gap:6px;font-size:13px;font-weight:600;text-align:center;line-height:1.2;transition:border-color .3s,transform .3s var(--ease)}
+.fb:hover{border-color:var(--berry);transform:translateY(-3px)}
+.fb img{width:64px;height:64px;border-radius:50%;object-fit:cover}
+.btot{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-top:20px;border-top:1px solid var(--line)}
+.btot b{font:italic 400 52px/1 var(--serif)}
+.btot s{color:var(--soft);font-size:15px;margin-left:8px}
+.bacts{display:flex;gap:10px;flex-wrap:wrap}
+</style>
+<section id="caja" class="band">
+  <div class="wrap bx">
+    <div class="rv">
+      <div class="box" id="box"><div class="slots" id="slots"></div></div>
+    </div>
+    <div class="rv">
+      <h2 data-en="Build your &lt;em&gt;box of six&lt;/em&gt;">Arma tu <em>caja de seis</em></h2>
+      <p class="lede" data-en="Pick six flavours and we pack them in their pink box, 10% off. For the office breakfast, a night in with friends or just for you, no judgement here.">Elige seis sabores y te los ponemos en su caja rosa, con un 10% de descuento. Para el desayuno de la oficina, la cena con amigas o para ti sola, que nadie juzga.</p>
+      <div class="flav" id="flav"></div>
+      <div class="btot">
+        <div><span class="small" id="bcount">0 de 6 huecos</span><br><b id="bprice">0,00 €</b><s id="bold"></s></div>
+        <div class="bacts"><button class="btn alt" id="bRand" data-en="Surprise me">Sorpréndeme</button><button class="btn alt" id="bClear" data-en="Empty">Vaciar</button><button class="btn berry" id="bAdd" disabled data-en="Add box">Añadir caja</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ OBRADOR ============ -->
+<style>
+#obrador{background:var(--bg2);overflow:hidden}
+.ob{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(16px,2vw,28px);align-items:start}
+.ob .ph{grid-column:1/8;border-radius:var(--r);overflow:hidden;aspect-ratio:16/10.5;background:var(--rose)}
+.ob .ph img{width:100%;height:118%;object-fit:cover;will-change:transform}
+.ob .tx{grid-column:8/13;padding-top:clamp(0px,4vw,60px)}
+.ob .ph2{grid-column:9/13;margin-top:-18%;border-radius:var(--r);overflow:hidden;aspect-ratio:16/9;box-shadow:0 30px 60px -30px #0006}
+.ob .ph2 img{width:100%;height:100%;object-fit:cover}
+.stats{grid-column:1/9;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:clamp(24px,4vw,50px)}
+.stat b{display:block;font:italic 400 clamp(46px,5vw,76px)/1 var(--serif);font-variant-numeric:tabular-nums}
+.stat span{font-size:14px;color:var(--soft)}
+@media(max-width:900px){.ob .ph,.ob .tx,.ob .ph2,.stats{grid-column:1/-1}.ob .ph2{margin-top:0}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section id="obrador" class="band">
+  <div class="wrap ob">
+    <div class="ph rv"><img src="img/obrador.webp" alt="Obrador de azulejos rosas con bandejas de rollos de canela recién hechos" loading="lazy" data-par="0.12"></div>
+    <div class="tx rv">
+      <h2 data-en="A bakery &lt;em&gt;with pink tiles&lt;/em&gt;">Un obrador <em>con azulejos rosas</em></h2>
+      <p class="lede" style="margin-top:20px" data-en="We started with one oven, grandma’s recipe and very little sleep. Nothing has changed: the oven goes on at four, the dough takes its time and the rolls come out when they are ready, not a minute earlier.">Empezamos con un horno, una receta de la abuela y muy poco sueño. Hoy seguimos igual: el horno se enciende a las cuatro, la masa no tiene prisa y los rollos salen cuando están, ni un minuto antes.</p>
+      <p class="lede" data-en="Our butter comes from nearby, the lemons from round the corner and the cinnamon from the people who grow it. The rest is patience and good vibes, which are free.">Compramos la mantequilla cerca, los limones a la vuelta de la esquina y la canela a quien la cultiva. Lo demás es paciencia y buen rollo, que es gratis.</p>
+    </div>
+    <div class="stats">
+      <div class="stat"><b data-n="18">0</b><span data-en="hours of cold fermentation">horas de fermentación en frío</span></div>
+      <div class="stat"><b data-n="4" data-f="h">0</b><span data-en="in the morning, the oven goes on">de la madrugada, se enciende el horno</span></div>
+      <div class="stat"><b data-n="8">0</b><span data-en="flavours on the menu">sabores fijos en la carta</span></div>
+      <div class="stat"><b data-n="0">0</b><span data-en="preservatives, not a single one">conservantes, ni uno</span></div>
+    </div>
+    <div class="ph2 rv"><img src="img/caja.webp" alt="Caja rosa abierta con seis rollos de canela de sabores distintos" loading="lazy"></div>
+  </div>
+</section>
+
+<!-- ============ INSOMNIO ============ -->
+<style>
+#insomnio{position:relative;min-height:100vh;display:grid;align-items:end;color:#fff;overflow:hidden;background:#141a2e}
+#insomnio img{position:absolute;inset:0;width:100%;height:120%;object-fit:cover;will-change:transform}
+#insomnio::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0e1020 0%,#0e102033 35%,#0e1020dd 100%)}
+.ins{position:relative;z-index:1;padding-block:clamp(80px,10vw,140px)}
+.ins h2{font-size:clamp(52px,9vw,150px);max-width:11ch}.ins h2 em{color:#ff9cc0}
+.ins p{max-width:46ch;font-size:clamp(17px,1.5vw,20px);opacity:.9;margin:22px 0 28px}
+.zz{display:flex;gap:28px;flex-wrap:wrap;margin-bottom:30px}
+.zz div{font-size:14px;opacity:.85}.zz b{display:block;font:italic 400 44px/1 var(--serif);opacity:1}
+</style>
+<section id="insomnio" aria-label="Modo insomnio">
+  <img src="img/noche.webp" alt="Escaparate del obrador de noche con un neón rosa" loading="lazy" data-par="0.15">
+  <div class="wrap ins">
+    <h2 data-en="Can’t sleep? &lt;em&gt;Neither can we.&lt;/em&gt;">¿No duermes? <em>Nosotras tampoco.</em></h2>
+    <p data-en="By four in the morning we are already kneading. If you are staring at the ceiling at that hour, reserve now and your warm roll will be waiting on the counter at seven. Insomnia, but with cinnamon.">A las cuatro de la madrugada ya estamos amasando. Si a esa hora estás mirando el techo, reserva ahora y a las siete tienes tu rollo calentito esperándote en el mostrador. Insomnio, pero con canela.</p>
+    <div class="zz"><div data-en="&lt;b&gt;04:00&lt;/b&gt;the oven goes on"><b>04:00</b>se enciende el horno</div><div data-en="&lt;b&gt;07:00&lt;/b&gt;we open the shutters"><b>07:00</b>abrimos la persiana</div><div data-en="&lt;b id=&quot;sleep&quot;&gt;--:--&lt;/b&gt;the time on your clock now"><b id="sleep">--:--</b>hora en tu reloj ahora</div></div>
+    <button class="btn berry" id="nightOrder" data-en="Reserve for first thing">Reservar para primera hora</button>
+  </div>
+</section>
+
+<!-- ============ TIENDAS ============ -->
+<style>
+.shops{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,24px);margin-top:40px}
+@media(max-width:860px){.shops{grid-template-columns:1fr}}
+.shop{border-radius:var(--r);background:var(--card);padding:28px;display:flex;flex-direction:column;gap:10px;position:relative;overflow:hidden;transition:transform .5s var(--ease)}
+.shop:hover{transform:translateY(-4px)}
+.shop h3{font-size:44px}
+.shop .addr{font-weight:600}
+.shop dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:6px 0 0;font-size:14.5px}
+.shop dt{color:var(--soft)}.shop dd{margin:0;white-space:nowrap}
+.shop .note{font-size:14px;color:var(--soft);margin-top:auto;padding-top:14px;border-top:1px solid var(--line)}
+.open{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700}
+.open i{width:9px;height:9px;border-radius:50%;background:#9aa;box-shadow:0 0 0 4px #9aa3}
+.open.y i{background:#5bbf7a;box-shadow:0 0 0 4px #5bbf7a33}
+.spiral{position:absolute;right:-40px;top:-40px;width:160px;opacity:.1}
+</style>
+<section id="tiendas" class="band">
+  <div class="wrap">
+    <div class="rv"><h2 data-en="Where to &lt;em&gt;find us&lt;/em&gt;">Dónde <em>encontrarnos</em></h2><p class="lede" style="margin-top:16px" data-en="Three counters, the same pre-dawn oven. Addresses are for demo purposes.">Tres mostradores, mismo horno de madrugada. Las direcciones son de demostración.</p></div>
+    <div class="shops" id="shops"></div>
+  </div>
+</section>
+
+<!-- ============ FAQ + CLUB ============ -->
+<style>
+.fc{display:grid;grid-template-columns:1fr 1fr;gap:clamp(30px,6vw,90px)}
+@media(max-width:900px){.fc{grid-template-columns:1fr}}
+details{border-bottom:1px solid var(--line)}
+summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:16px;align-items:center;padding:20px 0;font-weight:700;font-size:18px;min-height:44px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font:400 30px/1 var(--serif);transition:transform .4s var(--ease)}
+details[open] summary::after{transform:rotate(45deg)}
+details p{color:var(--soft);padding-bottom:18px;margin:0;max-width:60ch}
+.club{border-radius:28px;background:var(--berry);color:#fff;padding:clamp(28px,4vw,52px);position:relative;overflow:hidden}
+.club h2{font-size:clamp(42px,5vw,72px)}.club h2 em{color:#ffe1ea}
+.club p{opacity:.92;margin:16px 0 24px}
+.cf{display:flex;gap:10px;flex-wrap:wrap}
+.cf input{flex:1 1 220px;min-height:52px;border-radius:99px;border:0;padding:0 22px;font:16px var(--sans);color:#2b1712;background:#fff}
+.cf .btn{background:#2b1712;color:#fff;min-height:52px}
+.cmsg{margin-top:14px;font-weight:600;min-height:1.5em}
+.perks{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.perks span{font-size:13px;font-weight:700;background:#ffffff26;padding:8px 14px;border-radius:99px}
+</style>
+<section id="club" class="band" style="padding-top:0">
+  <div class="wrap fc">
+    <div class="rv">
+      <h2 style="margin-bottom:20px" data-en="Frequently &lt;em&gt;asked&lt;/em&gt;">Dudas <em>frecuentes</em></h2>
+      <details data-en="&lt;summary&gt;How long does a roll keep?&lt;/summary&gt;&lt;p&gt;Best on the day. The next day, 20 seconds in the microwave or 4 minutes in the oven at 160 °C brings it back to life. After two days, we would rather not know.&lt;/p&gt;"><summary>¿Cuánto aguanta un rollo?</summary><p>Lo ideal es el mismo día. Al siguiente, 20 segundos de microondas o 4 minutos de horno a 160 grados y vuelve a la vida. Más allá de dos días, mejor no nos lo cuentes.</p></details>
+      <details data-en="&lt;summary&gt;Do you deliver?&lt;/summary&gt;&lt;p&gt;In the demo, yes: home delivery in Murcia, Cartagena and Madrid in a morning slot. Free from 25 euros; otherwise 3.90 euros.&lt;/p&gt;"><summary>¿Hacéis envíos?</summary><p>En la demo sí: envío a domicilio en Murcia, Cartagena y Madrid en franja de mañana. Gratis a partir de 25 euros; si no, 3,90 euros.</p></details>
+      <details data-en="&lt;summary&gt;What allergens do they contain?&lt;/summary&gt;&lt;p&gt;All of them contain gluten, dairy and egg. The pistachio one contains tree nuts and all may contain traces. Open any roll to see its details.&lt;/p&gt;"><summary>¿Qué alérgenos llevan?</summary><p>Todos llevan gluten, lácteos y huevo. El de pistacho lleva frutos de cáscara y todos pueden tener trazas. En cada rollo tienes el detalle al abrir su ficha.</p></details>
+      <details data-en="&lt;summary&gt;Can I freeze them?&lt;/summary&gt;&lt;p&gt;Without icing, yes, for up to a month. Thaw at room temperature and give them a quick blast in the oven before icing.&lt;/p&gt;"><summary>¿Se pueden congelar?</summary><p>Sin glaseado, sí, hasta un mes. Descongela a temperatura ambiente y dale un golpe de horno antes de glasear.</p></details>
+      <details data-en="&lt;summary&gt;Do you take event orders?&lt;/summary&gt;&lt;p&gt;Boxes of 12 and up with 48 hours’ notice. Weddings, birthdays, sleepy offices: write to us through the club.&lt;/p&gt;"><summary>¿Hacéis pedidos para eventos?</summary><p>Cajas de 12 en adelante con 48 horas de antelación. Bodas, cumpleaños, oficinas con ojeras: escríbenos desde el club.</p></details>
+    </div>
+    <div class="club rv">
+      <svg class="spiral" viewBox="0 0 100 100" style="width:260px;right:-60px;top:-60px;opacity:.15" aria-hidden="true"><path d="M50 50a5 5 0 1 1 10 0a14 14 0 1 1-24 0a22 22 0 1 1 40 0a30 30 0 1 1-56 0a38 38 0 1 1 72 0" fill="none" stroke="#fff" stroke-width="6"/></svg>
+      <h2 data-en="The &lt;em&gt;good vibes&lt;/em&gt; club">El club del <em>buen rollo</em></h2>
+      <p data-en="One email a month with the seasonal flavour before anyone else, proper reheating tips and a free roll on your birthday.">Un correo al mes con el sabor de temporada antes que nadie, recetas para recalentar como es debido y un rollo gratis el día de tu cumple.</p>
+      <form class="cf" id="cform" novalidate>
+        <label for="cmail" class="small" style="position:absolute;left:-9999px">Tu correo</label>
+        <input id="cmail" type="email" placeholder="tu@correo.com" data-en-ph="you@email.com" autocomplete="email" required>
+        <button class="btn" type="submit" data-en="Sign me up">Apuntarme</button>
+      </form>
+      <div class="cmsg" id="cmsg" aria-live="polite"></div>
+      <div class="perks" data-en="&lt;span&gt;Flavour of the month&lt;/span&gt;&lt;span&gt;Birthday roll&lt;/span&gt;&lt;span&gt;Zero spam&lt;/span&gt;"><span>Sabor del mes</span><span>Rollo de cumpleaños</span><span>Cero spam</span></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- ============ FOOTER ============ -->
+<style>
+footer{background:var(--ink);color:var(--bg);padding:clamp(60px,8vw,110px) 0 28px;overflow:hidden}
+.fg{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:30px}
+@media(max-width:800px){.fg{grid-template-columns:1fr 1fr}}
+footer h4{font-size:13px;margin:0 0 12px;opacity:.6;font-weight:600}
+footer ul{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+footer a{text-decoration:none;opacity:.9}footer a:hover{opacity:1;text-decoration:underline}
+.big{font:italic 400 clamp(80px,18vw,300px)/.85 var(--serif);white-space:nowrap;margin:clamp(40px,6vw,80px) 0 20px;letter-spacing:-.03em;
+background:linear-gradient(90deg,var(--berry) var(--fp,0%),color-mix(in srgb,var(--bg) 22%,transparent) var(--fp,0%));-webkit-background-clip:text;background-clip:text;color:transparent}
+.legal{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:13px;opacity:.7}
+</style>
+<footer>
+  <div class="wrap">
+    <div class="fg">
+      <div><p style="font:italic 400 34px/1.1 var(--serif);max-width:16ch" data-en="Cinnamon rolls made before dawn, with lots of love and very little sleep.">Rollos de canela hechos de madrugada, con mucho cariño y poco sueño.</p></div>
+      <div><h4 data-en="Shop">Tienda</h4><ul><li data-en="&lt;a href=&quot;#carta&quot;&gt;Menu&lt;/a&gt;"><a href="#carta">Carta</a></li><li data-en="&lt;a href=&quot;#caja&quot;&gt;Box of six&lt;/a&gt;"><a href="#caja">Caja de seis</a></li><li data-en="&lt;a href=&quot;#insomnio&quot;&gt;Night order&lt;/a&gt;"><a href="#insomnio">Pedido nocturno</a></li></ul></div>
+      <div><h4 data-en="About us">Nosotras</h4><ul><li data-en="&lt;a href=&quot;#proceso&quot;&gt;Process&lt;/a&gt;"><a href="#proceso">Proceso</a></li><li data-en="&lt;a href=&quot;#obrador&quot;&gt;Bakery&lt;/a&gt;"><a href="#obrador">Obrador</a></li><li data-en="&lt;a href=&quot;#tiendas&quot;&gt;Shops&lt;/a&gt;"><a href="#tiendas">Tiendas</a></li></ul></div>
+      <div><h4 data-en="Design and code">Diseño y desarrollo</h4><ul><li><a href="https://www.linkedin.com/in/marialuisarosbolea/" target="_blank" rel="noopener">LinkedIn</a></li><li><a href="https://malurosbolea-ux.github.io/digital-strategy-portfolio/" target="_blank" rel="noopener">Portfolio</a></li><li><a href="https://github.com/malurosbolea-ux" target="_blank" rel="noopener">GitHub</a></li></ul></div>
+    </div>
+    <div class="big" id="big" aria-hidden="true">Buen rollo</div>
+    <div class="legal"><span data-en="Portfolio project by María Luisa Ros Bolea. Fictional brand, shops and orders.">Proyecto de portfolio de María Luisa Ros Bolea. Marca, tiendas y pedidos ficticios.</span><span data-en="Photography and video generated with AI.">Fotografía y vídeo generados con IA.</span></div>
+  </div>
+</footer>
+
+<!-- ============ MODAL PRODUCTO ============ -->
+<style>
+.ov{position:fixed;inset:0;z-index:70;background:#2b171266;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;visibility:hidden;transition:opacity .4s,visibility .4s}
+.ov.open{opacity:1;visibility:visible}
+.modal{position:fixed;z-index:71;left:50%;top:50%;width:min(980px,94vw);max-height:92vh;overflow:auto;background:var(--bg);border-radius:28px;display:grid;grid-template-columns:1fr 1fr;transform:translate(-50%,-46%) scale(.96);opacity:0;visibility:hidden;transition:transform .55s var(--ease),opacity .4s,visibility .4s}
+.modal.open{transform:translate(-50%,-50%);opacity:1;visibility:visible}
+.modal .mi{background:var(--prod);aspect-ratio:1}.modal .mi img{width:100%;height:100%;object-fit:cover;animation:spinIn 1.2s var(--ease)}
+@keyframes spinIn{from{transform:rotate(-40deg) scale(.85)}}
+.mb{padding:clamp(22px,3vw,40px);display:flex;flex-direction:column;gap:14px}
+.mb h3{font-size:clamp(40px,4.4vw,58px)}
+.xbtn{position:absolute;top:14px;right:14px;width:46px;height:46px;border-radius:50%;border:0;background:var(--card);font-size:22px;z-index:2;box-shadow:0 4px 14px #0002}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.seg button{border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:10px 8px;min-height:60px;font-size:14px;font-weight:700;line-height:1.25;text-align:center}
+.seg button small{display:block;font-weight:500;color:var(--soft);font-size:12.5px}
+.seg button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.qty{display:inline-flex;align-items:center;border:1.5px solid var(--line);border-radius:99px}
+.qty button{width:44px;height:44px;border:0;background:transparent;font-size:20px}
+.qty span{min-width:30px;text-align:center;font-weight:800}
+.alg{display:flex;gap:6px;flex-wrap:wrap}.alg span{font-size:12.5px;font-weight:700;padding:5px 10px;border-radius:99px;background:var(--bg2)}
+.mrow{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:auto}
+.mrow .btn{flex:1}
+@media(max-width:760px){.modal{grid-template-columns:1fr;top:auto;bottom:0;left:0;width:100%;max-height:92vh;border-radius:28px 28px 0 0;transform:translateY(100%)}.modal.open{transform:none}.modal .mi{aspect-ratio:16/10}}
+</style>
+<div class="ov" id="ov"></div>
+<div class="modal" id="pm" role="dialog" aria-modal="true" aria-labelledby="pmT">
+  <button class="xbtn" data-close aria-label="Cerrar">×</button>
+  <div class="mi"><img id="pmI" alt=""></div>
+  <div class="mb">
+    <span class="small" id="pmC"></span>
+    <h3 id="pmT"></h3>
+    <p class="lede" id="pmD" style="margin:0"></p>
+    <div><div class="small" style="margin-bottom:6px" data-en="Ingredients">Ingredientes</div><p id="pmIn" style="font-size:14.5px;margin:0"></p></div>
+    <div><div class="small" style="margin-bottom:6px" data-en="Allergens">Alérgenos</div><div class="alg" id="pmA"></div></div>
+    <div class="seg" id="pmS" role="group" aria-label="Tamaño"></div>
+    <div class="mrow"><div class="qty"><button id="qm" aria-label="Quitar uno">−</button><span id="qv">1</span><button id="qp" aria-label="Añadir uno">+</button></div><button class="btn berry" id="pmAdd">Añadir</button></div>
+  </div>
+</div>
+
+<!-- ============ CARRITO ============ -->
+<style>
+.drawer{position:fixed;z-index:72;top:0;right:0;bottom:0;width:min(460px,100vw);background:var(--bg);display:flex;flex-direction:column;align-items:stretch;transform:translateX(105%);transition:transform .6s var(--ease);box-shadow:-30px 0 60px #2b171230}
+.drawer.open{transform:none}
+.drawer>*{width:100%}.dh{display:flex;justify-content:space-between;align-items:center;padding:22px 24px;border-bottom:1px solid var(--line)}
+.dh h3{font-size:40px}
+.ship{padding:16px 24px;border-bottom:1px solid var(--line);font-size:14px}
+.ship .bar{height:8px;border-radius:8px;background:var(--bg2);margin-top:10px;overflow:hidden}.ship .bar i{display:block;height:100%;background:var(--berry);border-radius:8px;transition:width .6s var(--ease)}
+.items{flex:1;overflow:auto;padding:8px 24px}
+.it{display:grid;grid-template-columns:72px 1fr auto;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.it img{width:72px;height:72px;border-radius:16px;object-fit:cover;background:var(--prod)}
+.it h4{margin:0;font:400 22px/1.1 var(--serif)}.it .s{font-size:13px;color:var(--soft)}
+.it .qty{margin-top:6px}.it .qty button{width:36px;height:36px;font-size:17px}
+.it .r{text-align:right;display:grid;gap:6px;justify-items:end}
+.rm{border:0;background:none;font-size:13px;text-decoration:underline;color:var(--soft);min-height:32px}
+.empty{text-align:center;padding:60px 10px;color:var(--soft)}
+.empty svg{width:90px;margin:0 auto 14px;opacity:.6}
+.df{padding:20px 24px;border-top:1px solid var(--line);display:grid;gap:12px}
+.tot{display:flex;justify-content:space-between;font-size:15px}.tot.g{font-size:20px;font-weight:800}
+.df .btn{justify-content:center;min-height:54px}
+</style>
+<aside class="drawer" id="cart" aria-label="Carrito" aria-hidden="true">
+  <div class="dh"><h3 data-en="Your &lt;em&gt;cart&lt;/em&gt;">Tu <em>carrito</em></h3><button class="xbtn" style="position:static" data-close aria-label="Cerrar carrito">×</button></div>
+  <div class="ship" id="ship"></div>
+  <div class="items" id="items"></div>
+  <div class="df" id="df"></div>
+</aside>
+
+<!-- ============ CHECKOUT ============ -->
+<style>
+.co{position:fixed;z-index:75;inset:0;display:grid;place-items:center;padding:16px;opacity:0;visibility:hidden;transition:opacity .4s,visibility .4s}
+.co.open{opacity:1;visibility:visible}
+.cobox{width:min(620px,100%);max-height:94vh;overflow:auto;background:var(--bg);border-radius:28px;padding:clamp(22px,3.4vw,40px);position:relative;transform:translateY(20px);transition:transform .5s var(--ease)}
+.co.open .cobox{transform:none}
+.steps{display:flex;gap:8px;margin:6px 0 24px}
+.steps span{flex:1;height:4px;border-radius:4px;background:var(--bg2);position:relative;overflow:hidden}
+.steps span.on::after{content:"";position:absolute;inset:0;background:var(--ink)}
+.fld{display:grid;gap:6px;margin-bottom:14px}
+.fld label{font-size:14px;font-weight:700}
+.fld input,.fld select,.fld textarea{min-height:50px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:12px 16px;font:16px var(--sans)}
+.fld input:focus,.fld select:focus,.fld textarea:focus{outline:none;border-color:var(--ink)}
+.fld .err{color:var(--berry2);font-size:13px;min-height:1em}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:520px){.two{grid-template-columns:1fr}}
+.opt{display:grid;gap:10px;margin-bottom:16px}
+.opt label{display:flex;gap:12px;align-items:center;border:1.5px solid var(--line);border-radius:16px;padding:14px 16px;cursor:pointer;font-weight:600}
+.opt label:has(input:checked){border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.opt input{width:20px;height:20px;accent-color:var(--berry)}
+.opt small{display:block;font-weight:500;color:var(--soft)}
+.conav{display:flex;justify-content:space-between;gap:10px;margin-top:20px}
+.sum{background:var(--bg2);border-radius:16px;padding:16px;font-size:14.5px;display:grid;gap:6px;margin-bottom:16px}
+.track{display:grid;gap:0;margin:24px 0}
+.tk{display:grid;grid-template-columns:28px 1fr;gap:14px;align-items:start;padding-bottom:18px;position:relative;opacity:.4;transition:opacity .5s}
+.tk::before{content:"";position:absolute;left:13px;top:28px;bottom:0;width:2px;background:var(--line)}.tk:last-child::before{display:none}
+.tk i{width:28px;height:28px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;font-style:normal;font-size:14px}
+.tk.on{opacity:1}.tk.on i{background:var(--ink);color:var(--bg)}
+.tk b{display:block}.tk span{font-size:14px;color:var(--soft)}
+#conf{position:fixed;inset:0;z-index:80;pointer-events:none;width:100%;height:100%}
+.toast{position:fixed;left:50%;bottom:24px;z-index:85;transform:translate(-50%,140%);background:var(--ink);color:var(--bg);padding:12px 14px 12px 12px;border-radius:99px;display:flex;align-items:center;gap:12px;font-weight:600;font-size:15px;transition:transform .55s var(--ease);box-shadow:0 20px 40px #0003;max-width:92vw}
+.toast.show{transform:translate(-50%,0)}
+.toast img{width:40px;height:40px;border-radius:50%;object-fit:cover}
+.toast button{border:0;background:var(--berry);color:#fff;border-radius:99px;min-height:38px;padding:0 14px;font-weight:700;font-size:14px;white-space:nowrap}
+</style>
+<div class="co" id="co" role="dialog" aria-modal="true" aria-labelledby="coT">
+  <div class="cobox">
+    <button class="xbtn" data-close aria-label="Cerrar">×</button>
+    <h3 id="coT" style="font-size:clamp(36px,6vw,44px);padding-right:52px" data-en="Checkout">Finalizar <em>pedido</em></h3>
+    <div class="steps" id="coSteps"><span></span><span></span><span></span><span></span></div>
+    <div id="coBody"></div>
+  </div>
+</div>
+<canvas id="conf"></canvas>
+<div class="toast" id="toast" role="status"><img id="tI" alt=""><span id="tT"></span><button id="tB" data-en="View cart">Ver carrito</button></div>
+
+<!-- ============ SCRIPTS ============ -->
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let LANG='en';try{const l=localStorage.getItem('br-lang');if(l==='es'||l==='en')LANG=l}catch(e){}
+const T=(es,en)=>LANG==='en'?en:es;
+const LOC=()=>LANG==='en'?'en-IE':'es-ES';
+const eur=n=>n.toLocaleString(LOC(),{style:'currency',currency:'EUR'});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const SPIRAL='<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 50a5 5 0 1 1 10 0a14 14 0 1 1-24 0a22 22 0 1 1 40 0a30 30 0 1 1-56 0" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round"/></svg>';
+
+/* ---------- datos ---------- */
+const P=[
+ {id:'clasico',n:'El clásico',c:'clasicos',cat:'Clásicos',p:3.2,b:'El más pedido',d:'El de toda la vida: masa tierna, tres vueltas de canela de Ceilán y glaseado de vainilla en hilos.',in:'Harina de trigo, mantequilla, leche, huevo, azúcar moreno, canela de Ceilán, vainilla, masa madre, sal.',a:['Gluten','Lácteos','Huevo']},
+ {id:'vainilla',n:'Vainilla bourbon',c:'clasicos',cat:'Clásicos',p:3.4,d:'Para las que quieren más glaseado que rollo. Crema espesa de vainilla bourbon que se mete en cada vuelta.',in:'Masa de la casa, crema de queso, vainilla bourbon, azúcar glas, mantequilla.',a:['Gluten','Lácteos','Huevo']},
+ {id:'cardamomo',n:'Nudo de cardamomo',c:'clasicos',cat:'Clásicos',p:3.5,d:'Nuestro guiño nórdico: anudado a mano, con cardamomo recién molido y azúcar perlado por encima.',in:'Masa de la casa, cardamomo verde, mantequilla, azúcar perlado.',a:['Gluten','Lácteos','Huevo']},
+ {id:'caramelo',n:'Caramelo salado',c:'golosos',cat:'Golosos',p:3.8,b:'Para golosas',d:'Glaseado de vainilla, caramelo de mantequilla tostada y escamas de sal. Peligrosamente adictivo.',in:'Masa de la casa, caramelo de mantequilla, nata, sal en escamas, glaseado de vainilla.',a:['Gluten','Lácteos','Huevo']},
+ {id:'cafe',n:'Café de madrugada',c:'golosos',cat:'Golosos',p:3.6,b:'Para insomnes',d:'Glaseado de café de especialidad. Para las mañanas en las que has dormido tres horas y media.',in:'Masa de la casa, café de especialidad, azúcar glas, mantequilla, canela.',a:['Gluten','Lácteos','Huevo']},
+ {id:'chocolate',n:'Doble chocolate',c:'golosos',cat:'Golosos',p:3.9,d:'Masa de cacao, relleno de chocolate negro al 70%, ganache brillante y nibs crujientes.',in:'Masa de cacao, chocolate negro 70%, nata, nibs de cacao, azúcar moreno.',a:['Gluten','Lácteos','Huevo','Soja']},
+ {id:'frambuesa',n:'Frambuesa y rosa',c:'frutales',cat:'Frutales',p:3.9,d:'El más rosa de la casa: glaseado de frambuesa, frambuesa liofilizada y pétalos de rosa.',in:'Masa de la casa, frambuesa, agua de rosas, pétalos de rosa comestibles, azúcar glas.',a:['Gluten','Lácteos','Huevo']},
+ {id:'pistacho',n:'Pistacho',c:'frutales',cat:'Frutales',p:4.2,b:'Nuevo',nb:1,d:'Crema de pistacho tostado y pistacho picado por encima. El que se acaba antes de las diez.',in:'Masa de la casa, crema de pistacho, pistacho tostado, chocolate blanco, sal.',a:['Gluten','Lácteos','Huevo','Frutos de cáscara']}
+];
+const PEN={"clasico": {"n": "The classic", "cat": "Classics", "b": "Best seller", "d": "The one and only: soft dough, three turns of Ceylon cinnamon and vanilla icing drizzled on top.", "in": "Wheat flour, butter, milk, egg, brown sugar, Ceylon cinnamon, vanilla, sourdough, salt."}, "vainilla": {"n": "Bourbon vanilla", "cat": "Classics", "b": null, "d": "For those who want more icing than roll. Thick bourbon vanilla cream that sinks into every turn.", "in": "House dough, cream cheese, bourbon vanilla, icing sugar, butter."}, "cardamomo": {"n": "Cardamom knot", "cat": "Classics", "b": null, "d": "Our Nordic nod: knotted by hand, with freshly ground cardamom and pearl sugar on top.", "in": "House dough, green cardamom, butter, pearl sugar."}, "caramelo": {"n": "Salted caramel", "cat": "Indulgent", "b": "For sweet tooths", "d": "Vanilla icing, brown butter caramel and sea salt flakes. Dangerously addictive.", "in": "House dough, butter caramel, cream, sea salt flakes, vanilla icing."}, "cafe": {"n": "Pre-dawn coffee", "cat": "Indulgent", "b": "For insomniacs", "d": "Specialty coffee icing. For the mornings after three and a half hours of sleep.", "in": "House dough, specialty coffee, icing sugar, butter, cinnamon."}, "chocolate": {"n": "Double chocolate", "cat": "Indulgent", "b": null, "d": "Cocoa dough, 70% dark chocolate filling, glossy ganache and crunchy nibs.", "in": "Cocoa dough, 70% dark chocolate, cream, cocoa nibs, brown sugar."}, "frambuesa": {"n": "Raspberry and rose", "cat": "Fruity", "b": null, "d": "The pinkest one in the house: raspberry icing, freeze-dried raspberries and rose petals.", "in": "House dough, raspberry, rose water, edible rose petals, icing sugar."}, "pistacho": {"n": "Pistachio", "cat": "Fruity", "b": "New", "d": "Toasted pistachio cream and chopped pistachios on top. Always gone before ten.", "in": "House dough, pistachio cream, toasted pistachios, white chocolate, salt."}};
+const ALG={'Gluten':'Gluten','Lácteos':'Dairy','Huevo':'Egg','Soja':'Soy','Frutos de cáscara':'Tree nuts'};
+const L=(p,k)=>LANG==='en'&&PEN[p.id]&&PEN[p.id][k]!==undefined?PEN[p.id][k]:p[k];
+const PM=Object.fromEntries(P.map(p=>[p.id,p]));
+const img=id=>`img/p-${id}.webp`;
+const SIZES=[{k:'u',n:'Unidad',ne:'Single',q:1,f:1,s:'',se:''},{k:'c4',n:'Caja de 4',ne:'Box of 4',q:4,f:.95,s:'5% menos',se:'5% off'},{k:'c12',n:'Caja de 12',ne:'Box of 12',q:12,f:.88,s:'12% menos',se:'12% off'}];
+const SN=k=>T(SM[k].n,SM[k].ne);
+const SM=Object.fromEntries(SIZES.map(s=>[s.k,s]));
+const unit=(p,k)=>Math.round(p.p*SM[k].q*SM[k].f*100)/100;
+
+/* ---------- loader + hero frames ---------- */
+const N=94,frames=[],gframes=[];let loaded=0;
+const pad=i=>String(i).padStart(3,'0');
+function loadSeq(arr,dir,cb){for(let i=1;i<=N;i++){const im=new Image();im.decoding='async';im.onload=im.onerror=()=>cb&&cb();im.src=`${dir}/${pad(i)}.webp`;arr.push(im)}}
+const t0=performance.now();let ldDone=false;
+loadSeq(frames,'hero',()=>{loaded++;const p=Math.round(loaded/N*100);$('#ldi').style.width=p+'%';$('#ldt').textContent=(p<40?T('Precalentando el horno… ','Preheating the oven… '):p<80?T('Enrollando la masa… ','Rolling the dough… '):T('Casi listo… ','Almost ready… '))+p+'%';if(loaded===N)finishLoad()});
+setTimeout(finishLoad,9000);
+function finishLoad(){if(ldDone)return;ldDone=true;const w=Math.max(0,900-(performance.now()-t0));setTimeout(()=>{$('#loader').classList.add('out');drawHero(true);loadSeq(gframes,'glaze',()=>drawGlaze(true))},w)}
+
+/* ---------- canvas scrub ---------- */
+function fit(c){const r=c.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2),w=Math.round(r.width*d),h=Math.round(r.height*d);if(c.width!==w||c.height!==h){c.width=w;c.height=h;return true}return false}
+function cover(ctx,im,c,zoom=1){if(!im||!im.complete||!im.naturalWidth)return false;const s=Math.max(c.width/im.naturalWidth,c.height/im.naturalHeight)*zoom,w=im.naturalWidth*s,h=im.naturalHeight*s;ctx.drawImage(im,(c.width-w)/2,(c.height-h)/2,w,h);return true}
+function nearest(arr,i){for(let d=0;d<N;d++){if(arr[i+d]&&arr[i+d].complete&&arr[i+d].naturalWidth)return arr[i+d];if(arr[i-d]&&arr[i-d].complete&&arr[i-d].naturalWidth)return arr[i-d]}return null}
+const hc=$('#hc'),hx=hc.getContext('2d'),gc=$('#gc'),gx=gc.getContext('2d');
+let hf=-1,gf=-1,hTarget=0,gTarget=0,hCur=0,gCur=0;
+function drawHero(force){const i=Math.round(hCur);if(fit(hc))force=true;if(i===hf&&!force)return;const im=nearest(frames,i);if(im){const z=innerWidth<600?1.12:1.02+hCur/N*.08;cover(hx,im,hc,z);hf=i}}
+function drawGlaze(force){const i=Math.round(gCur);if(fit(gc))force=true;if(i===gf&&!force)return;const im=nearest(gframes,i);if(im){cover(gx,im,gc,1+gCur/N*.06);gf=i}}
+
+/* ---------- scroll engine ---------- */
+let lenis=null;
+if(!RM&&window.Lenis){try{lenis=new Lenis({lerp:.09,smoothWheel:true});}catch(e){lenis=null}}
+const prog=el=>{const r=el.getBoundingClientRect(),t=r.height-innerHeight;return t>0?Math.min(1,Math.max(0,-r.top/t)):0};
+const hero=$('#hero'),proc=$('#proceso'),glz=$('#glaseado'),ptrack=$('#ptrack'),hdr=$('#hdr');
+const beats=[$('#b1'),$('#b2'),$('#b3')];
+let lastY=scrollY,vel=0,rx1=0,rx2=0,PIM=[];
+const parEls=$$('[data-par]');
+const procImgs=$$('.step figure img');
+function frame(time){
+  if(lenis)lenis.raf(time);
+  const y=scrollY,dy=y-lastY;lastY=y;vel+=(dy-vel)*.12;
+  /* hero */
+  const hp=prog(hero);hTarget=hp*(N-1);hCur+=(hTarget-hCur)*.22;drawHero();
+  const bi=hp<.3?0:hp<.64?1:2;beats.forEach((b,i)=>b.classList.toggle('on',i===bi));
+  {const tv=(3-hp*2.2).toFixed(1);const te=$('#turns');if(te)te.textContent=LANG==='en'?tv:tv.replace('.',',')}
+  $('#hint').style.opacity=hp>.05?0:1;
+  const hr=hero.getBoundingClientRect();hdr.classList.toggle('onhero',hr.bottom>70);
+  hdr.classList.toggle('solid',hr.bottom<=70);
+  hdr.classList.toggle('hide',dy>4&&y>innerHeight*1.2&&!document.body.classList.contains('lock'));if(dy<-4)hdr.classList.remove('hide');
+  /* cintas */
+  const base=RM?0:.6;rx1-=base+Math.abs(vel)*.35;rx2+=base+Math.abs(vel)*.35;
+  const w1=$('#rt1').scrollWidth/2,w2=$('#rt2').scrollWidth/2;
+  if(w1){rx1%=w1;$('#rt1').style.transform=`translate3d(${rx1}px,0,0) skewX(${Math.max(-10,Math.min(10,-vel*.25))}deg)`}
+  if(w2){if(rx2>0)rx2-=w2;$('#rt2').style.transform=`translate3d(${rx2}px,0,0)`}
+  /* rollos de la carta que giran con el scroll */
+  const rot=y*.06;for(const im of PIM)im.style.transform=`scale(1.22) rotate(${im.dataset.dir*rot}deg)`;
+  /* proceso horizontal */
+  const pp=prog(proc),max=ptrack.scrollWidth-innerWidth;ptrack.style.transform=`translate3d(${-pp*Math.max(0,max)}px,0,0)`;
+  $('#pbar').style.width=pp*100+'%';const mins=240+Math.round(pp*145);$('#clock').textContent=`0${Math.floor(mins/60)}:${String(mins%60).padStart(2,'0')}`;
+  procImgs.forEach((im,i)=>im.style.transform=`scale(1.15) translateX(${(pp*4-i)*-4}%)`);
+  /* glaseado */
+  const gp=prog(glz);gTarget=gp*(N-1);gCur+=(gTarget-gCur)*.22;drawGlaze();$('#gpct').textContent=Math.round(gp*100);
+  /* parallax */
+  for(const el of parEls){const pa=el.parentElement,r=pa.getBoundingClientRect();if(r.bottom<-50||r.top>innerHeight+50)continue;const c=(r.top+r.height/2-innerHeight/2),ex=(el.offsetHeight-pa.offsetHeight)/2;el.style.transform=`translate3d(0,${Math.max(-2*ex,Math.min(0,-ex-c*+el.dataset.par))}px,0)`}
+  /* footer */
+  const fr=$('footer').getBoundingClientRect();const fp=Math.min(1,Math.max(0,(innerHeight-fr.top)/(fr.height)));$('#big').style.setProperty('--fp',(fp*130)+'%');
+  /* progreso */
+  const tot=document.documentElement.scrollHeight-innerHeight,sp=tot>0?y/tot:0;$('#progc').style.strokeDashoffset=176*(1-sp);$('#progr').style.transform=`rotate(${y*.3}deg)`;
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+addEventListener('resize',()=>{drawHero(true);drawGlaze(true)});
+const goTo=h=>{const el=document.querySelector(h);if(!el)return;if(lenis)lenis.scrollTo(el,{offset:h==='#top'?0:-70,duration:1.6});else el.scrollIntoView({behavior:RM?'auto':'smooth'})};
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;const h=a.getAttribute('href');if(h.length>1){e.preventDefault();closeMenu();goTo(h)}});
+$('#prog').onclick=()=>goTo('#top');
+
+/* ---------- cintas ---------- */
+const rib=(t)=>{const one=t.map(x=>`<span>${x}${SPIRAL}</span>`).join('');return one+one+one+one};
+function renderRib(){$('#rt1').innerHTML=rib(T(['Rollos de canela','Horneados a las 4 de la madrugada','Buen rollo de serie'],['Cinnamon rolls','Baked at 4 in the morning','Good vibes as standard']));$('#rt2').innerHTML=rib(T(['Masa madre de 18 horas','Canela de Ceilán','Glaseado sin miedo','Hecho en Murcia'],['18-hour sourdough','Ceylon cinnamon','Fearless icing','Made in Murcia']))}renderRib();
+
+/* ---------- reveal + contadores ---------- */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});
+$$('.rv').forEach(el=>io.observe(el));
+const cio=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;cio.unobserve(e.target);const el=e.target,n=+el.dataset.n,h=el.dataset.f==='h';const t1=performance.now();const tick=t=>{const k=Math.min(1,(t-t1)/1400),v=Math.round(n*(1-Math.pow(1-k,3)));el.textContent=h?`${v}:00`:v;if(k<1)requestAnimationFrame(tick)};requestAnimationFrame(tick)}),{threshold:.6});
+$$('.stat b').forEach(el=>cio.observe(el));
+
+/* ---------- carta ---------- */
+const CATS=[['todos','Todos','All'],['clasicos','Clásicos','Classics'],['golosos','Golosos','Indulgent'],['frutales','Frutales','Fruity']];
+let filt=store.get('br_filter','todos');if(!CATS.some(c=>c[0]===filt))filt='todos';
+function renderChips(){$('#chips').innerHTML=CATS.map(([k,n,ne])=>`<button class="chip" data-k="${k}" aria-pressed="${k===filt}">${T(n,ne)}</button>`).join('')}renderChips();
+function renderGrid(){$('#grid').innerHTML=P.map((p,i)=>`<article class="pc rv" data-c="${p.c}" style="transition-delay:${(i%4)*.07}s">
+  <button class="pimg" data-open="${p.id}" aria-label="${T('Ver','View')} ${esc(L(p,'n'))}"><img src="${img(p.id)}" alt="${esc(L(p,'n'))}" loading="lazy" data-dir="${i%2?1:-1}">${p.b?`<span class="badge${p.nb?' b':''}">${esc(L(p,'b'))}</span>`:''}</button>
+  <div class="pb"><h3>${esc(L(p,'n'))}</h3><p>${esc(L(p,'d'))}</p><div class="prow"><span class="price">${eur(p.p)}</span><button class="add" data-add="${p.id}" aria-label="${T('Añadir','Add')} ${esc(L(p,'n'))} ${T('al carrito','to cart')}">+</button></div></div></article>`).join('');
+$$('#grid .rv').forEach(el=>io.observe(el));PIM=$$('.pimg img');applyFilter()}
+function applyFilter(){$$('.pc').forEach(c=>c.classList.toggle('gone',filt!=='todos'&&c.dataset.c!==filt));$$('.chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===filt))}
+renderGrid();
+$('#chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;filt=b.dataset.k;store.set('br_filter',filt);applyFilter()};
+$('#grid').onclick=e=>{const a=e.target.closest('[data-add]');if(a){addItem({id:a.dataset.add,size:'u'},1,a);return}const o=e.target.closest('[data-open]');if(o)openProduct(o.dataset.open)};
+
+/* ---------- overlays ---------- */
+let openEl=null,lastFocus=null;
+function lock(on){document.body.classList.toggle('lock',on);if(lenis){on?lenis.stop():lenis.start()}document.documentElement.style.overflow=on?'hidden':''}
+function show(el){if(openEl&&openEl!==el)hide(openEl,true);lastFocus=document.activeElement;openEl=el;el.classList.add('open');el.setAttribute('aria-hidden','false');if(el!==$('#co'))$('#ov').classList.add('open');lock(true);setTimeout(()=>{const f=el.querySelector('button,input,select');f&&f.focus({preventScroll:true})},80)}
+function hide(el,keep){el.classList.remove('open');el.setAttribute('aria-hidden','true');if(!keep){$('#ov').classList.remove('open');lock(false);openEl=null;lastFocus&&lastFocus.focus&&lastFocus.focus({preventScroll:true})}}
+$('#ov').onclick=()=>openEl&&hide(openEl);
+$('#co').addEventListener('click',e=>{if(e.target===$('#co'))hide($('#co'))});
+document.addEventListener('click',e=>{if(e.target.closest('[data-close]')&&openEl)hide(openEl)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(openEl)hide(openEl);closeMenu()}
+ if(e.key==='Tab'&&openEl){const f=[...openEl.querySelectorAll('button:not([disabled]),input,select,textarea,a[href]')].filter(x=>x.offsetParent);if(!f.length)return;const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}});
+
+/* ---------- ficha de producto ---------- */
+let cur=null,csize='u',cq=1;
+function openProduct(id){cur=PM[id];csize='u';cq=1;
+ $('#pmI').src=img(id);fillPM();show($('#pm'))}
+function fillPM(){if(!cur)return;$('#pmI').alt=L(cur,'n');$('#pmT').textContent=L(cur,'n');$('#pmC').textContent=L(cur,'cat')+(cur.b?' · '+L(cur,'b'):'');$('#pmD').textContent=L(cur,'d');$('#pmIn').textContent=L(cur,'in');$('#pmA').innerHTML=cur.a.map(x=>`<span>${T(x,ALG[x]||x)}</span>`).join('');renderPM()}
+function renderPM(){$('#pmS').innerHTML=SIZES.map(s=>`<button data-s="${s.k}" aria-pressed="${s.k===csize}">${T(s.n,s.ne)}<small>${eur(unit(cur,s.k))}${s.s?' · '+T(s.s,s.se):''}</small></button>`).join('');$('#qv').textContent=cq;$('#pmAdd').textContent=T('Añadir · ','Add · ')+eur(unit(cur,csize)*cq)}
+$('#pmS').onclick=e=>{const b=e.target.closest('[data-s]');if(b){csize=b.dataset.s;renderPM()}};
+$('#qm').onclick=()=>{cq=Math.max(1,cq-1);renderPM()};$('#qp').onclick=()=>{cq=Math.min(20,cq+1);renderPM()};
+$('#pmAdd').onclick=()=>{addItem({id:cur.id,size:csize},cq);hide($('#pm'))};
+
+/* ---------- carrito ---------- */
+let cart=store.get('br_cart',[]);if(!Array.isArray(cart))cart=[];
+cart=cart.filter(i=>i&&(i.box?Array.isArray(i.box):PM[i.id]&&SM[i.size]));
+const key=i=>i.box?i.key:i.id+'-'+i.size;
+const price=i=>i.box?boxPrice(i.box):unit(PM[i.id],i.size);
+const FREE=25,SHIP=3.9;
+function save(){store.set('br_cart',cart);renderCart()}
+function addItem(it,q,btn){const k=it.box?it.key:it.id+'-'+it.size;const ex=cart.find(i=>key(i)===k);if(ex)ex.q+=q;else cart.push({...it,q});save();
+ const c=$('#cnt');c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop');
+ toast(it.box?T('Caja de seis al carrito','Box of six added'):`${L(PM[it.id],'n')}${it.size!=='u'?' · '+SN(it.size).toLowerCase():''} ${T('al carrito','added')}`,it.box?img(it.box[0]):img(it.id));
+ if(btn&&!RM)flyTo(btn,it.box?img(it.box[0]):img(it.id))}
+function flyTo(from,src){const a=from.getBoundingClientRect(),b=$('#cartBtn').getBoundingClientRect();const f=document.createElement('img');f.src=src;f.alt='';Object.assign(f.style,{position:'fixed',zIndex:95,left:a.left+a.width/2-30+'px',top:a.top+a.height/2-30+'px',width:'60px',height:'60px',borderRadius:'50%',objectFit:'cover',pointerEvents:'none',transition:'transform .8s cubic-bezier(.5,-0.3,.6,1),opacity .8s'});document.body.appendChild(f);requestAnimationFrame(()=>{f.style.transform=`translate(${b.left+b.width/2-(a.left+a.width/2)}px,${b.top+b.height/2-(a.top+a.height/2)}px) scale(.3) rotate(540deg)`;f.style.opacity='.4'});setTimeout(()=>f.remove(),850)}
+const sub=()=>cart.reduce((s,i)=>s+price(i)*i.q,0);
+const units=()=>cart.reduce((s,i)=>s+(i.box?6:SM[i.size].q)*i.q,0);
+function renderCart(){const s=sub(),n=cart.reduce((a,i)=>a+i.q,0);$('#cnt').textContent=n;
+ const left=Math.max(0,FREE-s);$('#ship').innerHTML=s===0?T('Envío gratis a partir de ','Free delivery from ')+eur(FREE)+'.':left>0?T(`Te faltan <b>${eur(left)}</b> para el envío gratis.`,`Just <b>${eur(left)}</b> more for free delivery.`):T('<b>Envío gratis desbloqueado.</b> Tu rollo y tú, sin gastos.','<b>Free delivery unlocked.</b> You and your roll, no fees.');
+ $('#ship').insertAdjacentHTML('beforeend',`<div class="bar"><i style="width:${Math.min(100,s/FREE*100)}%"></i></div>`);
+ if(!cart.length){$('#items').innerHTML=`<div class="empty"><svg viewBox="0 0 100 100"><path d="M50 50a5 5 0 1 1 10 0a14 14 0 1 1-24 0a22 22 0 1 1 40 0a30 30 0 1 1-56 0" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/></svg><p>${T('Tu carrito está más vacío que la nevera un domingo.','Your cart is emptier than the fridge on a Sunday.')}</p><button class="btn" data-go="#carta">${T('Ver la carta','See the menu')}</button></div>`;$('#df').innerHTML='';return}
+ $('#items').innerHTML=cart.map(i=>{const k=key(i);const t=i.box?T('Caja de seis','Box of six'):L(PM[i.id],'n');const sub2=i.box?i.box.map(x=>L(PM[x],'n')).join(', '):SN(i.size);
+  return `<div class="it"><img src="${img(i.box?i.box[0]:i.id)}" alt=""><div><h4>${esc(t)}</h4><div class="s">${esc(sub2)}</div><div class="qty"><button data-q="-1" data-k="${k}" aria-label="${T('Quitar uno','Remove one')}">−</button><span>${i.q}</span><button data-q="1" data-k="${k}" aria-label="${T('Añadir uno','Add one')}">+</button></div></div><div class="r"><b>${eur(price(i)*i.q)}</b><button class="rm" data-rm="${k}">${T('Quitar','Remove')}</button></div></div>`}).join('');
+ $('#df').innerHTML=`<div class="tot"><span>Subtotal · ${units()} ${T('rollos','rolls')}</span><span>${eur(s)}</span></div><div class="tot"><span>${T('Envío','Delivery')}</span><span>${s>=FREE?T('Gratis','Free'):T('desde ','from ')+eur(SHIP)}</span></div><button class="btn berry" id="goCo">${T('Tramitar pedido','Checkout')}</button>`;}
+$('#items').onclick=e=>{const q=e.target.closest('[data-q]');if(q){const it=cart.find(i=>key(i)===q.dataset.k);if(it){it.q+=+q.dataset.q;if(it.q<1)cart=cart.filter(i=>i!==it);save()}return}
+ const r=e.target.closest('[data-rm]');if(r){cart=cart.filter(i=>key(i)!==r.dataset.rm);save();return}
+ const g=e.target.closest('[data-go]');if(g){hide($('#cart'));goTo(g.dataset.go)}};
+$('#df').onclick=e=>{if(e.target.closest('#goCo'))openCheckout()};
+$('#cartBtn').onclick=()=>show($('#cart'));
+let tt;function toast(t,src){$('#tT').textContent=t;$('#tI').src=src;$('#toast').classList.add('show');clearTimeout(tt);tt=setTimeout(()=>$('#toast').classList.remove('show'),3200)}
+$('#tB').onclick=()=>{$('#toast').classList.remove('show');show($('#cart'))};
+renderCart();
+
+/* ---------- caja de seis ---------- */
+let box=store.get('br_box',[]);if(!Array.isArray(box))box=[];box=box.filter(x=>PM[x]).slice(0,6);
+function boxPrice(b){return Math.round(b.reduce((s,x)=>s+PM[x].p,0)*.9*100)/100}
+function renderFlav(){$('#flav').innerHTML=P.map(p=>`<button class="fb" data-f="${p.id}" aria-label="${T('Añadir','Add')} ${esc(L(p,'n'))} ${T('a la caja','to the box')}"><img src="${img(p.id)}" alt="" loading="lazy">${esc(L(p,'n'))}</button>`).join('')}renderFlav();
+function renderBox(){$('#slots').innerHTML=Array.from({length:6},(_,i)=>box[i]?`<button class="slot full" data-i="${i}" aria-label="${T('Quitar','Remove')} ${esc(L(PM[box[i]],'n'))}"><img src="${img(box[i])}" alt=""><span class="x" aria-hidden="true">×</span></button>`:`<button class="slot" data-empty aria-label="${T('Hueco vacío','Empty slot')} ${i+1}">${i+1}</button>`).join('');
+ $('#bcount').textContent=box.length===6?T('Caja completa','Box complete'):T(`${box.length} de 6 huecos`,`${box.length} of 6 slots`);const full=box.reduce((s,x)=>s+PM[x].p,0);
+ $('#bprice').textContent=eur(boxPrice(box));$('#bold').textContent=box.length?eur(full):'';$('#bAdd').disabled=box.length!==6;store.set('br_box',box)}
+$('#flav').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;if(box.length>=6){toast(T('La caja está llena: quita alguno primero','The box is full: remove one first'),img(b.dataset.f));return}box.push(b.dataset.f);renderBox()};
+$('#slots').onclick=e=>{const s=e.target.closest('.slot.full');if(s){box.splice(+s.dataset.i,1);renderBox()}else if(e.target.closest('[data-empty]'))$('#flav .fb').focus()};
+$('#bRand').onclick=()=>{box=Array.from({length:6},()=>P[Math.floor(Math.random()*P.length)].id);renderBox()};
+$('#bClear').onclick=()=>{box=[];renderBox()};
+$('#bAdd').onclick=e=>{const sorted=[...box].sort();addItem({box:[...box],key:'caja-'+sorted.join('.')},1,e.currentTarget);box=[];renderBox()};
+const bxEl=$('#box');if(matchMedia('(pointer:fine)').matches&&!RM){bxEl.addEventListener('mousemove',e=>{const r=bxEl.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;bxEl.style.transform=`perspective(900px) rotateY(${x*10}deg) rotateX(${-y*10}deg)`});bxEl.addEventListener('mouseleave',()=>bxEl.style.transform='')}
+renderBox();
+
+/* ---------- tiendas ---------- */
+const SH=[
+ {c:'Murcia',a:'Plaza de las Flores',ae:'Plaza de las Flores',h:[['L a S','7:00 a 14:00 y 17:00 a 20:30','Mon to Sat','7:00 to 14:00 and 17:00 to 20:30'],['D','8:00 a 14:00','Sun','8:00 to 14:00']],n:'La casa madre. Si hace calor, hay rollo frío con helado de canela.',ne:'The mothership. When it is hot, there is a chilled roll with cinnamon ice cream.'},
+ {c:'Cartagena',a:'Calle Mayor',ae:'Calle Mayor',h:[['L a S','7:00 a 14:00 y 17:00 a 20:30','Mon to Sat','7:00 to 14:00 and 17:00 to 20:30'],['D','8:00 a 14:00','Sun','8:00 to 14:00']],n:'A dos pasos del puerto: rollo, café y paseo, el plan perfecto.',ne:'Steps from the harbour: roll, coffee and a stroll, the perfect plan.'},
+ {c:'Madrid',a:'Barrio de Malasaña',ae:'Malasaña neighbourhood',h:[['L a D','8:00 a 21:00','Every day','8:00 to 21:00']],n:'Porque en Madrid también se merecen algo bueno. Llega en el primer AVE desde Murcia.',ne:'Because Madrid deserves something good too. It arrives on the first train from Murcia.'}];
+function isOpen(s){const d=new Date(),wd=d.getDay(),m=d.getHours()*60+d.getMinutes();const r=(a,b)=>m>=a&&m<b;if(s.c==='Madrid')return r(480,1260);if(wd===0)return r(480,840);return r(420,840)||r(1020,1230)}
+function renderShops(){$('#shops').innerHTML=SH.map((s,i)=>`<article class="shop rv" style="transition-delay:${i*.08}s"><svg class="spiral" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 50a5 5 0 1 1 10 0a14 14 0 1 1-24 0a22 22 0 1 1 40 0a30 30 0 1 1-56 0a38 38 0 1 1 72 0" fill="none" stroke="currentColor" stroke-width="6"/></svg>
+ <span class="open${isOpen(s)?' y':''}"><i></i>${isOpen(s)?T('Abierto ahora','Open now'):T('Cerrado ahora','Closed now')}</span><h3>${s.c}</h3><div class="addr">${T(s.a,s.ae)}</div><dl>${s.h.map(h=>`<dt>${T(h[0],h[2])}</dt><dd>${T(h[1],h[3])}</dd>`).join('')}</dl><p class="note">${T(s.n,s.ne)}</p></article>`).join('');
+$$('#shops .rv').forEach(el=>io.observe(el))}renderShops();
+
+/* ---------- modo insomnio ---------- */
+const root=document.documentElement;
+function nightLbl(){const l=$('#night .lbl');if(!l)return;const d=isDark();l.dataset.es=d?'Modo día':'Modo insomnio';l.dataset.en=d?'Day mode':'Insomnia mode';l.textContent=T(l.dataset.es,l.dataset.en)}
+const isDark=()=>root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+function setNight(on,save){root.dataset.theme=on?'dark':'light';$('#night').setAttribute('aria-pressed',on);nightLbl();if(save)store.set('br_night',on)}
+const sv=store.get('br_night',null);if(sv!==null)setNight(sv);else{const o=isDark();$('#night').setAttribute('aria-pressed',o);nightLbl()}
+$('#night').onclick=()=>{const on=!isDark();setNight(on,true);toast(on?T('Modo insomnio activado. Somos dos.','Insomnia mode on. That makes two of us.'):T('Buenos días, que corra el café','Good morning, coffee time'),img(on?'cafe':'clasico'))};
+const clk=()=>{const d=new Date();$('#sleep').textContent=`${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};clk();setInterval(clk,20000);
+$('#nightOrder').onclick=()=>{addItem({id:'cafe',size:'u'},1,$('#nightOrder'));};
+
+/* ---------- menú móvil ---------- */
+function closeMenu(){$('#mnav').classList.remove('open');$('#menuBtn').setAttribute('aria-expanded','false');$('#menuBtn').textContent=T('Menú','Menu')}
+$('#menuBtn').onclick=()=>{const o=!$('#mnav').classList.contains('open');$('#mnav').classList.toggle('open',o);$('#menuBtn').setAttribute('aria-expanded',o);$('#menuBtn').textContent=o?T('Cerrar','Close'):T('Menú','Menu')};
+
+/* ---------- club ---------- */
+$('#cform').onsubmit=e=>{e.preventDefault();const v=$('#cmail').value.trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)){$('#cmsg').textContent=T('Ese correo tiene pinta rara. ¿Lo revisas?','That email looks a bit off. Mind checking it?');return}$('#cmsg').textContent=T('Apuntada. Es una demo, así que no te llegará nada, pero la intención es lo que cuenta.','You are in. It is a demo, so nothing will arrive, but it is the thought that counts.');$('#cmail').value='';confetti()};
+
+/* ---------- checkout ---------- */
+let step=0,ord=store.get('br_info',{nombre:'',tel:'',email:'',modo:'tienda',tienda:'Murcia',dir:'',cp:'',franja:'7:00 a 9:00',dia:'manana',nota:''});
+const DAYS=()=>{const d=new Date(),late=d.getHours()>=19;return ['hoy','manana','pasado'].map((k,i)=>{const x=new Date(d);x.setDate(d.getDate()+i+(late?1:0));return [k,(i===0&&!late?T('hoy, ','today, '):'')+x.toLocaleDateString(LOC(),{weekday:'long',day:'numeric',month:'long'})]})};
+function openCheckout(){if(!cart.length)return;step=0;hide($('#cart'),true);$('#ov').classList.add('open');show($('#co'));renderCo()}
+const shipCost=()=>ord.modo==='casa'&&sub()<FREE?SHIP:0;
+function renderCo(){$$('#coSteps span').forEach((s,i)=>s.classList.toggle('on',i<=step));const B=$('#coBody');
+ if(step===0)B.innerHTML=`<p class="small" style="margin-top:-8px">${T(`Paso 1 de 3 · Tus datos`,`Step 1 of 3 · Your details`)}</p>
+  <div class="fld">${T(`<label for="fN">Nombre</label>`,`<label for="fN">Name</label>`)}<input id="fN" autocomplete="name" value="${esc(ord.nombre)}"><span class="err" id="eN"></span></div>
+  <div class="two"><div class="fld">${T(`<label for="fT">Teléfono</label>`,`<label for="fT">Phone</label>`)}<input id="fT" type="tel" inputmode="tel" autocomplete="tel" value="${esc(ord.tel)}"><span class="err" id="eT"></span></div>
+  <div class="fld">${T(`<label for="fE">Correo</label>`,`<label for="fE">Email</label>`)}<input id="fE" type="email" autocomplete="email" value="${esc(ord.email)}"><span class="err" id="eE"></span></div></div>
+  <div class="conav">${T(`<button class="btn alt" data-close>Seguir mirando</button><button class="btn" id="nx">Continuar</button>`,`<button class="btn alt" data-close>Keep browsing</button><button class="btn" id="nx">Continue</button>`)}</div>`;
+ if(step===1)B.innerHTML=`<p class="small" style="margin-top:-8px">${T(`Paso 2 de 3 · Entrega`,`Step 2 of 3 · Delivery`)}</p>
+  <div class="opt"><label><input type="radio" name="m" value="tienda" ${ord.modo==='tienda'?'checked':''}>${T(`<span>Recoger en tienda<small>Gratis, recién salido del horno</small></span>`,`<span>Pick up in store<small>Free, straight out of the oven</small></span>`)}</label>
+  <label><input type="radio" name="m" value="casa" ${ord.modo==='casa'?'checked':''}>${T(`<span>Envío a domicilio<small>`,`<span>Home delivery<small>`)}${sub()>=FREE?T('Gratis con tu pedido','Free with your order'):eur(SHIP)+T(' · gratis desde ',' · free from ')+eur(FREE)}</small></span></label></div>
+  <div id="mT" ${ord.modo!=='tienda'?'hidden':''}><div class="fld">${T(`<label for="fS">Tienda</label>`,`<label for="fS">Shop</label>`)}<select id="fS">${SH.map(s=>`<option ${s.c===ord.tienda?'selected':''}>${s.c}</option>`).join('')}</select></div></div>
+  <div id="mC" ${ord.modo!=='casa'?'hidden':''}><div class="fld">${T(`<label for="fD">Dirección</label>`,`<label for="fD">Address</label>`)}<input id="fD" autocomplete="street-address" value="${esc(ord.dir)}"><span class="err" id="eD"></span></div>
+  <div class="fld">${T(`<label for="fP">Código postal</label>`,`<label for="fP">Postcode</label>`)}<input id="fP" inputmode="numeric" autocomplete="postal-code" maxlength="5" value="${esc(ord.cp)}"><span class="err" id="eP"></span></div></div>
+  <div class="two"><div class="fld">${T(`<label for="fY">Día</label>`,`<label for="fY">Day</label>`)}<select id="fY">${DAYS().map(d=>`<option value="${d[0]}" ${d[0]===ord.dia?'selected':''}>${d[1]}</option>`).join('')}</select></div>
+  <div class="fld">${T(`<label for="fF">Franja</label>`,`<label for="fF">Time slot</label>`)}<select id="fF">${['7:00 a 9:00','9:00 a 11:00','11:00 a 13:00','17:00 a 19:00'].map(f=>`<option ${f===ord.franja?'selected':''}>${f}</option>`).join('')}</select></div></div>
+  <div class="fld">${T(`<label for="fO">Nota para el obrador</label>`,`<label for="fO">Note for the bakery</label>`)}<textarea id="fO" rows="2" ${T(`placeholder="Por ejemplo: es para un cumpleaños, poned una vela"`,`placeholder="For example: it is for a birthday, add a candle"`)}>${esc(ord.nota)}</textarea></div>
+  <div class="conav">${T(`<button class="btn alt" id="bk">Atrás</button><button class="btn" id="nx">Revisar pedido</button>`,`<button class="btn alt" id="bk">Back</button><button class="btn" id="nx">Review order</button>`)}</div>`;
+ if(step===2){const s=sub(),sc=shipCost();B.innerHTML=`<p class="small" style="margin-top:-8px">${T(`Paso 3 de 3 · Revisar`,`Step 3 of 3 · Review`)}</p>
+  <div class="sum">${cart.map(i=>`<div class="tot"><span>${i.q} × ${esc(i.box?T('Caja de seis','Box of six'):L(PM[i.id],'n')+(i.size!=='u'?' ('+SN(i.size).toLowerCase()+')':''))}</span><span>${eur(price(i)*i.q)}</span></div>`).join('')}
+  <div class="tot"><span>${T('Envío','Delivery')}</span><span>${sc?eur(sc):T('Gratis','Free')}</span></div><div class="tot g"><span>Total</span><span>${eur(s+sc)}</span></div></div>
+  <div class="sum"><div><b>${esc(ord.nombre)}</b> · ${esc(ord.tel)} · ${esc(ord.email)}</div><div>${ord.modo==='tienda'?T('Recogida en ','Pickup in ')+esc(ord.tienda):T('Envío a ','Delivery to ')+esc(ord.dir)+', '+esc(ord.cp)} · ${esc(DAYS().find(d=>d[0]===ord.dia)?.[1]||'')}, ${esc(ord.franja)}</div></div>
+  <div class="opt"><label><input type="radio" name="pay" value="t" checked>${T(`<span>Pagar al recoger o al recibir<small>Demo: aquí no se cobra nada</small></span>`,`<span>Pay on pickup or delivery<small>Demo: nothing is charged here</small></span>`)}</label></div>
+  <div class="conav"><button class="btn alt" id="bk">Atrás</button><button class="btn berry" id="nx">${T('Confirmar pedido','Place order')} · ${eur(s+sc)}</button></div>`}
+ if(step===3){const id='BR-'+Math.floor(1000+Math.random()*9000);B.innerHTML=`<span class="small">${T('Número de pedido','Order number')} ${id}</span><h3 style="font-size:clamp(36px,5vw,54px);margin:4px 0 10px">${T('Tu pedido está <em>en marcha</em>','Your order is <em>on its way</em>')}</h3>
+  <p class="lede">${T('Gracias','Thank you')}, ${esc(ord.nombre.split(' ')[0])}. ${ord.modo==='tienda'?T('Te esperamos en ','See you in ')+esc(ord.tienda):T('Lo llevamos a tu puerta','We will bring it to your door')} ${esc(DAYS().find(d=>d[0]===ord.dia)?.[1]||'')}, ${T('de','at')} ${esc(ord.franja)}. ${T('Es una demo, así que no habrá rollo de verdad, lo sentimos muchísimo.','It is a demo, so no real roll is coming, we are terribly sorry.')}</p>
+  <div class="track" id="trk">${(LANG==='en'?[['Received','Already written on the chalkboard'],['In the oven','Eighteen minutes of patience'],['Icing','Everyone’s favourite part'],[ord.modo==='tienda'?'Ready for pickup':'On its way','You can smell it from the street']]:[['Recibido','Ya lo tenemos apuntado en la pizarra'],['En el horno','Dieciocho minutos de paciencia'],['Glaseando','La parte favorita de todas'],[ord.modo==='tienda'?'Listo para recoger':'En camino','Huele hasta la calle']]).map((t,i)=>`<div class="tk${i===0?' on':''}"><i>${i+1}</i><div><b>${t[0]}</b><span>${t[1]}</span></div></div>`).join('')}</div>
+  <div class="conav"><span></span><button class="btn" data-close>${T('Volver a la tienda','Back to the shop')}</button></div>`;
+  cart=[];save();confetti();let k=0;const iv=setInterval(()=>{k++;const t=$$('#trk .tk');if(!t.length||k>=t.length){clearInterval(iv);return}t[k].classList.add('on')},1400)}
+ const nx=$('#nx'),bk=$('#bk');if(bk)bk.onclick=()=>{collect();step--;renderCo()};if(nx)nx.onclick=()=>{collect();if(validate()){store.set('br_info',ord);step++;renderCo();$('.cobox').scrollTop=0}};
+ $$('input[name=m]').forEach(r=>r.onchange=()=>{ord.modo=r.value;$('#mT').hidden=r.value!=='tienda';$('#mC').hidden=r.value!=='casa'});
+ setTimeout(()=>{const f=B.querySelector('input,select');f&&f.focus({preventScroll:true})},60)}
+function collect(){const v=s=>{const e=$(s);return e?e.value.trim():null};if(step===0){ord.nombre=v('#fN');ord.tel=v('#fT');ord.email=v('#fE')}if(step===1){ord.tienda=v('#fS')||ord.tienda;ord.dir=v('#fD')??ord.dir;ord.cp=v('#fP')??ord.cp;ord.dia=v('#fY');ord.franja=v('#fF');ord.nota=v('#fO')}}
+function validate(){let ok=true;const er=(id,m)=>{$(id).textContent=m;if(m)ok=false};
+ if(step===0){er('#eN',ord.nombre.length<2?T('Dinos cómo te llamas','Tell us your name'):'');er('#eT',/^[+\d][\d\s]{8,14}$/.test(ord.tel)?'':T('Revisa el teléfono','Check the phone number'));er('#eE',/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(ord.email)?'':T('Revisa el correo','Check the email'))}
+ if(step===1&&ord.modo==='casa'){er('#eD',ord.dir.length<5?T('Necesitamos la dirección','We need the address'):'');er('#eP',/^\d{5}$/.test(ord.cp)?'':T('Cinco números, porfa','Five digits, please'))}
+ return ok}
+
+/* ---------- idioma ---------- */
+function applyLang(save){document.documentElement.lang=LANG;
+ $$('[data-en]').forEach(el=>{if(el.dataset.es===undefined)el.dataset.es=el.innerHTML;el.innerHTML=LANG==='en'?el.dataset.en:el.dataset.es});
+ $$('[data-en-ph]').forEach(el=>{if(el.dataset.esPh===undefined)el.dataset.esPh=el.placeholder;el.placeholder=LANG==='en'?el.dataset.enPh:el.dataset.esPh});
+ $$('[data-en-al]').forEach(el=>{if(el.dataset.esAl===undefined)el.dataset.esAl=el.getAttribute('aria-label');el.setAttribute('aria-label',LANG==='en'?el.dataset.enAl:el.dataset.esAl)});
+ $('#langLbl').textContent=LANG==='en'?'ES':'EN';$('#langBtn').setAttribute('aria-label',LANG==='en'?'Cambiar a español':'Switch to English');
+ renderRib();renderChips();renderGrid();renderFlav();renderBox();renderShops();renderCart();nightLbl();clk();
+ if($('#pm').classList.contains('open'))fillPM();if($('#co').classList.contains('open')&&step<3)renderCo();
+ const mb=$('#menuBtn');mb.textContent=$('#mnav').classList.contains('open')?T('Cerrar','Close'):T('Menú','Menu');
+ document.title=T('Buen Rollo · obrador de rollos de canela','Buen Rollo · cinnamon roll bakery');
+ if(save){try{localStorage.setItem('br-lang',LANG)}catch(e){}}}
+$('#langBtn').onclick=()=>{LANG=LANG==='en'?'es':'en';applyLang(true);toast(T('Ahora en español','Now in English'),img('clasico'))};
+applyLang(false);
+
+/* ---------- confeti de espirales ---------- */
+const cf=$('#conf'),cx=cf.getContext('2d');let parts=[],cfOn=false;
+function confetti(){if(RM)return;fit(cf);const d=Math.min(devicePixelRatio||1,2),cols=['#d93f74','#e3b6b3','#a5582c','#b8c98b','#fff1f3','#2b1712'];for(let i=0;i<140;i++)parts.push({x:cf.width/2+(Math.random()-.5)*200*d,y:cf.height*.45,vx:(Math.random()-.5)*22*d,vy:(-Math.random()*20-6)*d,r:(5+Math.random()*7)*d,a:Math.random()*6,va:(Math.random()-.5)*.3,c:cols[i%cols.length],l:1});if(!cfOn){cfOn=true;requestAnimationFrame(cfLoop)}}
+function cfLoop(){cx.clearRect(0,0,cf.width,cf.height);const d=Math.min(devicePixelRatio||1,2);parts=parts.filter(p=>p.l>0&&p.y<cf.height+50);for(const p of parts){p.vy+=.55*d;p.vx*=.985;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;p.l-=.006;cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);cx.globalAlpha=Math.min(1,p.l*2);cx.strokeStyle=p.c;cx.lineWidth=p.r*.35;cx.lineCap='round';cx.beginPath();for(let t=0;t<12;t+=.4){const rr=p.r*t/12;cx.lineTo(Math.cos(t)*rr,Math.sin(t)*rr)}cx.stroke();cx.restore()}if(parts.length)requestAnimationFrame(cfLoop);else{cfOn=false;cx.clearRect(0,0,cf.width,cf.height)}}
+
+/* ---------- cursor ---------- */
+if(matchMedia('(pointer:fine)').matches&&!RM){const cd=$('#cd'),cr=$('#cr');let mx=innerWidth/2,my=innerHeight/2,rx=mx,ry=my;
+ addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cd.style.transform=`translate(${mx-4}px,${my-4}px)`;cd.style.translate='0';
+  const t=e.target.closest&&e.target.closest('.pimg,[data-open]');const h=e.target.closest&&e.target.closest('a,button,input,select,textarea,summary,label');cr.classList.toggle('big',!!t);cr.classList.toggle('hov',!t&&!!h);cr.textContent=t?'Ver':''});
+ cd.style.transform='translate(-100px,-100px)';cd.style.translate='0';cr.style.translate='0';
+ (function cl(){rx+=(mx-rx)*.18;ry+=(my-ry)*.18;const w=cr.offsetWidth;cr.style.transform=`translate(${rx-w/2}px,${ry-w/2}px)`;requestAnimationFrame(cl)})();
+ document.addEventListener('mouseleave',()=>{cd.style.opacity=cr.style.opacity=0});document.addEventListener('mouseenter',()=>{cd.style.opacity=cr.style.opacity=1})}
+}
+</script>
+</body>
+</html>
