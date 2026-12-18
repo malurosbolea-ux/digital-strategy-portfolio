@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Rosita · Agenda de Malu (demo)</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Nunito:wght@400;600;700&display=swap">
+<style>
+:root{
+  --bg:#fbf7fb; --surface:#ffffff; --ink:#3d3346; --muted:#8a7f93; --line:#efe6f1;
+  --rosa:#ffd6e3; --rosa-ink:#b0466f; --lila:#e6dcff; --lila-ink:#6b4fc4;
+  --menta:#d4f3e6; --menta-ink:#2f8a63; --melo:#ffe4cf; --melo-ink:#b8642a;
+  --mante:#fff3c4; --mante-ink:#8f7414; --shadow:0 6px 24px -12px rgba(120,80,140,.25);
+  --f-display:"Fredoka","Nunito",system-ui,sans-serif; --f-body:"Nunito",system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5}
+.wrap{max-width:1080px;margin:0 auto;padding:22px 16px 48px;display:flex;flex-direction:column;gap:22px}
+h1,h2,h3{font-family:var(--f-display);font-weight:600;margin:0;text-wrap:balance}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--lila-ink);outline-offset:2px;border-radius:10px}
+.demo{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--mante);color:var(--mante-ink);border-radius:16px;padding:10px 14px;font-size:13px;font-weight:700}
+.demo b{background:var(--surface);border-radius:999px;padding:2px 10px;font-family:var(--f-display);font-weight:600}
+.hero{position:relative;border-radius:28px;padding:28px 26px;overflow:hidden;background:
+  radial-gradient(120% 140% at 0% 0%,var(--rosa) 0,transparent 55%),
+  radial-gradient(120% 140% at 100% 0%,var(--lila) 0,transparent 55%),
+  radial-gradient(120% 140% at 60% 120%,var(--menta) 0,transparent 60%),var(--surface)}
+.hero .fecha{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.hero h1{font-size:clamp(30px,6vw,46px);margin-top:4px;line-height:1.1}
+.hero p{margin:8px 0 0;color:var(--muted);max-width:60ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;font-weight:700;font-size:13px;background:var(--surface)}
+.chip.rosa{color:var(--rosa-ink)} .chip.lila{color:var(--lila-ink)} .chip.menta{color:var(--menta-ink)} .chip.melo{color:var(--melo-ink)}
+.flor{position:absolute;right:-10px;top:-14px;width:140px;opacity:.55;pointer-events:none}
+.ask{display:flex;gap:10px;align-items:center;background:var(--surface);border:2px solid var(--line);border-radius:20px;padding:8px 8px 8px 16px;box-shadow:var(--shadow)}
+.ask input{flex:1;min-width:0;border:0;background:transparent;padding:10px 0;font-size:16px;outline:none}
+.btn{border:0;border-radius:14px;padding:10px 16px;font-weight:700;background:var(--lila);color:var(--lila-ink)}
+.btn.rosa{background:var(--rosa);color:var(--rosa-ink)}
+.btn:disabled{opacity:.6;cursor:default}
+.ideas{display:flex;flex-wrap:wrap;gap:8px;margin:-10px 2px 0}
+.ideas button{border:1px dashed var(--line);background:var(--surface);border-radius:999px;padding:5px 12px;font-size:13px;color:var(--muted);font-weight:700}
+.ideas button:hover{color:var(--lila-ink);border-color:var(--lila-ink)}
+.toast{font-size:14px;font-weight:700;color:var(--menta-ink);margin:-10px 4px 0;min-height:1.5em}
+.toast.err{color:var(--rosa-ink)}
+details.manual{background:var(--surface);border-radius:20px;padding:12px 16px;border:2px dashed var(--line)}
+details.manual summary{cursor:pointer;font-weight:700;color:var(--muted)}
+.form{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:end}
+.form label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.form input,.form select{border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:8px 10px;font-size:15px;min-width:0}
+.form .grow{flex:1 1 200px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+.card{background:var(--surface);border-radius:24px;padding:20px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:12px;min-width:0}
+.card header{display:flex;align-items:center;gap:10px}
+.card header .ico{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;font-size:18px;flex:none}
+.card h2{font-size:20px}
+.card .sub{font-size:13px;color:var(--muted);margin-left:auto}
+ul.list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.item{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:16px;background:var(--bg);min-width:0}
+.item .txt{flex:1;min-width:0}
+.item .t{font-weight:700;overflow-wrap:anywhere}
+.item .m{font-size:13px;color:var(--muted)}
+.badge{flex:none;font-family:var(--f-display);font-weight:600;font-size:13px;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.b-rosa{background:var(--rosa);color:var(--rosa-ink)} .b-lila{background:var(--lila);color:var(--lila-ink)}
+.b-menta{background:var(--menta);color:var(--menta-ink)} .b-melo{background:var(--melo);color:var(--melo-ink)} .b-mante{background:var(--mante);color:var(--mante-ink)}
+.x{flex:none;border:0;background:transparent;color:var(--muted);border-radius:10px;padding:4px 8px;font-size:13px;font-weight:700}
+.x:hover{background:var(--line)} .x.sure{background:var(--rosa);color:var(--rosa-ink)}
+.check{flex:none;width:24px;height:24px;border-radius:8px;border:2px solid var(--menta-ink);background:transparent;display:grid;place-items:center;color:var(--surface);font-weight:900;padding:0}
+.check.on{background:var(--menta-ink)}
+.done .t{text-decoration:line-through;color:var(--muted)}
+.empty{color:var(--muted);font-size:14px;padding:6px 2px}
+.ico.rosa{background:var(--rosa)} .ico.lila{background:var(--lila)} .ico.menta{background:var(--menta)} .ico.melo{background:var(--melo)} .ico.mante{background:var(--mante)}
+.today{grid-column:1/-1;background:linear-gradient(135deg,var(--rosa),var(--melo))}
+.today .item{background:var(--surface)}
+.today h2{font-size:22px}
+.year{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.mes{border-radius:18px;padding:12px;background:var(--bg);display:flex;flex-direction:column;gap:6px;min-width:0}
+.mes h3{font-size:15px;color:var(--lila-ink)}
+.mes.actual{outline:2px solid var(--rosa-ink)}
+.mes .p{font-size:13px;display:flex;gap:6px;min-width:0}
+.mes .p b{font-variant-numeric:tabular-nums;color:var(--rosa-ink);flex:none;min-width:1.6em}
+.mes .none{font-size:13px;color:var(--muted)}
+.new{animation:pop .7s ease}
+@keyframes pop{0%{background:var(--mante);transform:scale(.98)}100%{transform:none}}
+@media (prefers-reduced-motion:no-preference){.card,.hero{animation:up .5s ease both}}
+@keyframes up{from{transform:translateY(8px)}to{transform:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="demo"><b>Demo</b> Versión pública con datos inventados. La agenda real de Malu vive en su cuenta de Claude y es privada.</div>
+
+  <section class="hero">
+    <svg class="flor" viewBox="0 0 100 100" aria-hidden="true"><g fill="var(--rosa-ink)" opacity=".35"><circle cx="50" cy="28" r="16"/><circle cx="72" cy="50" r="16"/><circle cx="50" cy="72" r="16"/><circle cx="28" cy="50" r="16"/></g><circle cx="50" cy="50" r="10" fill="var(--mante-ink)" opacity=".5"/></svg>
+    <div class="fecha" id="fecha"></div>
+    <h1 id="saludo">Hola, Malu ✿</h1>
+    <p id="resumen">Rosita está preparando el día…</p>
+    <div class="chips" id="chips"></div>
+  </section>
+
+  <form class="ask" id="askForm" autocomplete="off">
+    <input id="askInput" placeholder="Dile algo a Rosita: «el jueves dentista a las 10», «compra leche y huevos»…" aria-label="Añadir algo a la agenda">
+    <button class="btn rosa" id="askBtn" type="submit">Añadir</button>
+  </form>
+  <div class="ideas" aria-label="Prueba con">
+    <button type="button">el viernes cena con Lucía a las 21</button>
+    <button type="button">compra fresas, café y pan</button>
+    <button type="button">cumple de Pablo el 3 de marzo</button>
+    <button type="button">cada día beber 2 litros de agua</button>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+
+  <details class="manual" id="manual">
+    <summary>Añadir a mano</summary>
+    <form class="form" id="manForm">
+      <label>Qué es
+        <select id="manTipo">
+          <option value="cumple">Cumpleaños</option>
+          <option value="cita">Cita / evento</option>
+          <option value="mensual">Cada mes</option>
+          <option value="tarea">Tarea</option>
+          <option value="diaria">Tarea de cada día</option>
+        </select>
+      </label>
+      <label class="grow">Nombre o título<input id="manTitulo" required></label>
+      <label id="lFecha">Fecha<input id="manFecha" type="date"></label>
+      <label id="lHora">Hora<input id="manHora" type="time"></label>
+      <label id="lDia" hidden>Día del mes<input id="manDia" type="number" min="1" max="31"></label>
+      <button class="btn" type="submit">Guardar</button>
+    </form>
+  </details>
+
+  <div class="grid">
+    <section class="card today"><header><div class="ico mante">☀️</div><h2>Hoy y mañana</h2></header><ul class="list" id="hoyList"></ul></section>
+    <section class="card"><header><div class="ico rosa">🎂</div><h2>Próximos cumples</h2><span class="sub" id="nCumples"></span></header><ul class="list" id="cumpleList"></ul></section>
+    <section class="card"><header><div class="ico lila">📅</div><h2>Citas</h2></header><ul class="list" id="citaList"></ul></section>
+    <section class="card"><header><div class="ico menta">✅</div><h2>Tareas de hoy</h2></header><ul class="list" id="tareaList"></ul></section>
+    <section class="card"><header><div class="ico melo">🔁</div><h2>Cada mes</h2></header><ul class="list" id="mensualList"></ul></section>
+    <section class="card"><header><div class="ico mante">🛒</div><h2>Lista de la compra</h2><button class="x" type="button" id="limpiarCompra" hidden>Quitar comprados</button></header>
+      <form class="form" id="compraForm" style="margin-top:0" autocomplete="off">
+        <label class="grow" style="text-transform:none;letter-spacing:0"><input id="compraInput" placeholder="Leche, pan, fresas…" aria-label="Añadir a la compra"></label>
+        <button class="btn" type="submit">+</button>
+      </form>
+      <ul class="list" id="compraList"></ul>
+    </section>
+    <section class="card" style="grid-column:1/-1"><header><div class="ico rosa">🌸</div><h2>Tu año en cumpleaños</h2></header><div class="year" id="year"></div></section>
+  </div>
+</div>
+
+<script>
+const MESES=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+const DIAS=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
+const $=id=>document.getElementById(id);
+const state={cumples:[],citas:[],tareas:[],mensual:[],compra:[],diarias:[]};
+let lastId=null;
+
+function hoy0(){const d=new Date();d.setHours(0,0,0,0);return d}
+function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function plus(n){const d=hoy0();d.setDate(d.getDate()+n);return d}
+function diffDays(a,b){return Math.round((b-a)/864e5)}
+function nextBday(day,month){const t=hoy0();let d=new Date(t.getFullYear(),month-1,day);if(d<t)d=new Date(t.getFullYear()+1,month-1,day);return d}
+function nextMonthly(day){const t=hoy0();const last=(y,m)=>new Date(y,m+1,0).getDate();let d=new Date(t.getFullYear(),t.getMonth(),Math.min(day,last(t.getFullYear(),t.getMonth())));if(d<t){const y=t.getMonth()===11?t.getFullYear()+1:t.getFullYear(),m=(t.getMonth()+1)%12;d=new Date(y,m,Math.min(day,last(y,m)))}return d}
+function parseIso(s){const [y,m,d]=String(s).split("-").map(Number);return new Date(y,m-1,d)}
+function cuando(n){return n===0?"¡Hoy!":n===1?"Mañana":n<60?"En "+n+" días":"En "+Math.round(n/30)+" meses"}
+function fechaLarga(d){return DIAS[d.getDay()]+" "+d.getDate()+" de "+MESES[d.getMonth()]}
+function cap(s){s=String(s).trim();return s.charAt(0).toUpperCase()+s.slice(1)}
+
+/* ---------- Datos inventados para la demo (siempre relativos a hoy) ---------- */
+(function seed(){
+  let n=0;const id=()=>"s"+(++n);
+  const bd=k=>{const d=plus(k);return {day:d.getDate(),month:d.getMonth()+1}};
+  state.cumples=[{id:id(),name:"Lucía",...bd(1),note:"prima"},{id:id(),name:"Abuela Carmen",...bd(9)},{id:id(),name:"Dani",...bd(23)},
+    {id:id(),name:"Marta",day:14,month:2},{id:id(),name:"Irene",day:30,month:4},{id:id(),name:"Papá",day:8,month:7},{id:id(),name:"Sofía",day:19,month:10}];
+  state.citas=[{id:id(),title:"Entrevista en agencia de marketing",date:iso(plus(0)),time:"11:30"},{id:id(),title:"Revisión del coche",date:iso(plus(4)),time:"09:00"},{id:id(),title:"Clase de pilates",date:iso(plus(6)),time:"19:00"}];
+  state.mensual=[{id:id(),title:"Pagar el gimnasio",day:plus(2).getDate()},{id:id(),title:"Factura del móvil",day:20}];
+  state.tareas=[{id:id(),title:"Enviar el portfolio a 3 agencias",due:iso(plus(0)),done:false},{id:id(),title:"Grabar TikTok de IA",due:iso(plus(1)),done:false},{id:id(),title:"Actualizar LinkedIn",due:iso(plus(-1)),done:true}];
+  state.diarias=[{id:id(),title:"Inglés 20 minutos",doneOn:"",order:1}];
+  state.compra=[{id:id(),item:"Fresas",done:false},{id:id(),item:"Leche de avena",done:false},{id:id(),item:"Café",done:true}];
+})();
+
+/* ---------- Base de datos en memoria (en la versión real, la de Claude) ---------- */
+let seq=0;
+const db={add(col,o){const id="u"+(++seq);state[col].push({id,...o});lastId=id;render()},
+  update(col,id,patch){const x=state[col].find(x=>x.id===id);if(x)Object.assign(x,patch);render()},
+  remove(col,id){state[col]=state[col].filter(x=>x.id!==id);render()}};
+
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+function delBtn(col,id){const b=el("button","x","✕");b.type="button";b.setAttribute("aria-label","Borrar");
+  b.onclick=()=>{if(!b.classList.contains("sure")){b.classList.add("sure");b.textContent="¿Borrar?";setTimeout(()=>{b.classList.remove("sure");b.textContent="✕"},3000);return}db.remove(col,id)};return b}
+function row(title,meta,badgeText,badgeCls,extra){const li=el("li","item");const t=el("div","txt");t.append(el("div","t",title));if(meta)t.append(el("div","m",meta));
+  if(extra&&extra.pre)li.append(extra.pre);li.append(t);if(badgeText)li.append(el("span","badge "+badgeCls,badgeText));if(extra&&extra.del)li.append(extra.del);
+  if(extra&&extra.cls)li.classList.add(extra.cls);if(extra&&extra.id&&extra.id===lastId)li.classList.add("new");return li}
+function fill(ul,items,emptyText){ul.replaceChildren(...(items.length?items:[el("li","empty",emptyText)]))}
+function checkBtn(on,fn){const c=el("button","check"+(on?" on":""),on?"✓":"");c.type="button";c.setAttribute("aria-label",on?"Marcar pendiente":"Marcar hecha");c.onclick=fn;return c}
+
+function render(){
+  const t=hoy0(),hoyIso=iso(t);
+  $("fecha").textContent=fechaLarga(t)+" · "+t.getFullYear();
+  const h=new Date().getHours();$("saludo").textContent=(h<13?"Buenos días":h<20?"Buenas tardes":"Buenas noches")+", Malu ✿";
+  const cs=state.cumples.map(c=>{const d=nextBday(c.day,c.month);return {...c,d,n:diffDays(t,d)}}).sort((a,b)=>a.n-b.n);
+  fill($("cumpleList"),cs.slice(0,6).map(c=>row(c.name,c.day+" de "+MESES[c.month-1]+(c.note?" · "+c.note:""),cuando(c.n),c.n<=1?"b-rosa":c.n<=7?"b-melo":"b-lila",{del:delBtn("cumples",c.id),id:c.id})),"Aún no hay cumpleaños.");
+  $("nCumples").textContent=state.cumples.length+" guardados";
+  const cits=state.citas.map(c=>{const d=parseIso(c.date);return {...c,d,n:diffDays(t,d)}}).filter(c=>c.n>=0).sort((a,b)=>a.n-b.n||(a.time||"").localeCompare(b.time||""));
+  fill($("citaList"),cits.map(c=>row(c.title,fechaLarga(c.d)+(c.time?" · "+c.time:""),cuando(c.n),c.n<=1?"b-rosa":"b-lila",{del:delBtn("citas",c.id),id:c.id})),"Sin citas a la vista.");
+  const ms=state.mensual.map(m=>{const d=nextMonthly(m.day);return {...m,d,n:diffDays(t,d)}}).sort((a,b)=>a.n-b.n);
+  fill($("mensualList"),ms.map(m=>row(m.title,"Día "+m.day+" de cada mes",cuando(m.n),m.n<=3?"b-melo":"b-mante",{del:delBtn("mensual",m.id),id:m.id})),"Nada que se repita cada mes.");
+  const ds=[...state.diarias].sort((a,b)=>(a.order||0)-(b.order||0));
+  const dRows=ds.map(x=>{const hecha=x.doneOn===hoyIso;return row(x.title,null,"Cada día","b-melo",{pre:checkBtn(hecha,()=>db.update("diarias",x.id,{doneOn:hecha?"":hoyIso})),del:delBtn("diarias",x.id),cls:hecha?"done":"",id:x.id})});
+  const ts=[...state.tareas].sort((a,b)=>(a.done?1:0)-(b.done?1:0)||(a.due||"9").localeCompare(b.due||"9"));
+  fill($("tareaList"),dRows.concat(ts.map(x=>{let meta=null,badge=null,bc="";if(x.due){const n=diffDays(t,parseIso(x.due));meta="Para el "+fechaLarga(parseIso(x.due));if(!x.done){badge=n<0?"Atrasada":cuando(n);bc=n<=0?"b-rosa":"b-menta"}}
+    return row(x.title,meta,badge,bc,{pre:checkBtn(x.done,()=>db.update("tareas",x.id,{done:!x.done})),del:delBtn("tareas",x.id),cls:x.done?"done":"",id:x.id})})),"Nada pendiente. ¡Bien hecho!");
+  const cp=[...state.compra].sort((a,b)=>(a.done?1:0)-(b.done?1:0));
+  fill($("compraList"),cp.map(x=>row(x.item,x.qty||null,null,"",{pre:checkBtn(x.done,()=>db.update("compra",x.id,{done:!x.done})),del:delBtn("compra",x.id),cls:x.done?"done":"",id:x.id})),"La lista está vacía. 🧺");
+  $("limpiarCompra").hidden=!state.compra.some(x=>x.done);
+  const hoyItems=[];
+  cs.filter(c=>c.n<=1).forEach(c=>hoyItems.push(row((c.n===0?"🎉 Hoy es el cumple de ":"⏰ Mañana es el cumple de ")+c.name,c.n===0?"No te olvides de felicitarle 💌":"Buen momento para preparar el regalo o el mensaje",c.n===0?"Hoy":"Mañana","b-rosa")));
+  cits.filter(c=>c.n<=1).forEach(c=>hoyItems.push(row(c.title,(c.n===0?"Hoy":"Mañana")+(c.time?" a las "+c.time:""),c.time||"","b-lila")));
+  ms.filter(m=>m.n<=1).forEach(m=>hoyItems.push(row(m.title,"Mensual · "+(m.n===0?"hoy":"mañana"),"Día "+m.day,"b-melo")));
+  ts.filter(x=>!x.done&&x.due&&diffDays(t,parseIso(x.due))<=0).forEach(x=>hoyItems.push(row(x.title,"Tarea para hoy o atrasada","Tarea","b-menta")));
+  fill($("hoyList"),hoyItems,"Día tranquilo: nada especial hoy ni mañana. ☁️");
+  const semC=cs.filter(c=>c.n<=7).length,semE=cits.filter(c=>c.n<=7).length,pend=state.tareas.filter(x=>!x.done).length+ds.filter(x=>x.doneOn!==hoyIso).length,nc=state.compra.filter(x=>!x.done).length;
+  const chips=[];if(semC)chips.push(["rosa","🎂 "+semC+(semC===1?" cumple":" cumples")+" esta semana"]);if(semE)chips.push(["lila","📅 "+semE+(semE===1?" cita":" citas")+" esta semana"]);
+  chips.push(["menta","✅ "+pend+(pend===1?" tarea pendiente":" tareas pendientes")]);if(nc)chips.push(["melo","🛒 "+nc+" en la compra"]);
+  $("chips").replaceChildren(...chips.map(([c,x])=>el("span","chip "+c,x)));
+  $("resumen").textContent=hoyItems.length?"Tienes "+hoyItems.length+(hoyItems.length===1?" cosa importante":" cosas importantes")+" entre hoy y mañana.":"Hoy no hay nada urgente. Disfruta del día.";
+  const year=$("year");year.replaceChildren();
+  MESES.forEach((m,i)=>{const box=el("div","mes"+(i===t.getMonth()?" actual":""));box.append(el("h3",null,cap(m)));const del=state.cumples.filter(c=>c.month===i+1).sort((a,b)=>a.day-b.day);
+    if(!del.length)box.append(el("div","none","—"));del.forEach(c=>{const p=el("div","p");p.append(el("b",null,c.day),el("span",null,c.name));box.append(p)});year.append(box)});
+}
+
+let msgTimer;function toast(msg,err){const e=$("toast");e.textContent=msg;e.classList.toggle("err",!!err);clearTimeout(msgTimer);msgTimer=setTimeout(()=>e.textContent="",5000)}
+
+function guardar(o){
+  if(o.kind==="cumple"&&o.name&&o.day&&o.month){db.add("cumples",{name:o.name,day:+o.day,month:+o.month});return "Cumple de "+o.name+" guardado 🎂"}
+  if(o.kind==="cita"&&o.title&&o.date){db.add("citas",{title:o.title,date:o.date,time:o.time||""});return o.title+" apuntado para el "+fechaLarga(parseIso(o.date))+" 📅"}
+  if(o.kind==="mensual"&&o.title&&o.day){db.add("mensual",{title:o.title,day:+o.day});return o.title+": te lo recordaré cada día "+o.day+" 🔁"}
+  if(o.kind==="compra"&&o.item){db.add("compra",{item:o.item,done:false});return o.item+" a la compra 🛒"}
+  if(o.kind==="diaria"&&o.title){db.add("diarias",{title:o.title,doneOn:"",order:Date.now()});return o.title+": te lo pondré cada día 🔁"}
+  if(o.kind==="tarea"&&o.title){db.add("tareas",{title:o.title,due:o.due||iso(hoy0()),done:false});return "Tarea añadida ✅"}
+  return false;
+}
+
+/* ---------- Mini intérprete de la demo ----------
+   En la versión real, Rosita envía la frase a Claude y recibe JSON con el tipo, la fecha y la hora.
+   Aquí, para que funcione sin cuenta, un intérprete sencillo entiende las frases más habituales. */
+function interpretar(txt){
+  const s=" "+txt.toLowerCase().replace(/\s+/g," ").trim()+" ";
+  const mesIdx=m=>MESES.indexOf(m)+1;
+  let m;
+  if(/ (compra|comprar|añade a la compra|apunta en la compra) /.test(s)){
+    const resto=txt.replace(/^(\s*)(compra(r)?|añade a la compra|apunta en la compra)\s*/i,"");
+    return resto.split(/,| y /i).map(x=>x.trim()).filter(Boolean).map(x=>({kind:"compra",item:cap(x)}));
+  }
+  if((m=s.match(/cumple(años)? de ([a-záéíóúñ ]+?) (es )?el (\d{1,2}) de ([a-z]+)/))&&mesIdx(m[5]))return [{kind:"cumple",name:cap(m[2]),day:+m[4],month:mesIdx(m[5])}];
+  if(/ (cada día|todos los días|a diario) /.test(s))return [{kind:"diaria",title:cap(txt.replace(/(cada día|todos los días|a diario)/i,"").trim())}];
+  if((m=s.match(/cada mes(?: el)?(?: día)? (\d{1,2})/))||(/ cada mes /.test(s)&&(m=s.match(/ (?:el )?día (\d{1,2})/))))
+    return [{kind:"mensual",title:cap(txt.replace(/cada mes/i,"").replace(/(el )?(día )?\d{1,2}/i,"").trim()),day:+m[1]}];
+  let fecha=null,hora="",quita=[];
+  const t=hoy0();
+  if((m=s.match(/ a las (\d{1,2})(?:[:.h](\d{2}))?/))){hora=String(+m[1]).padStart(2,"0")+":"+(m[2]||"00");quita.push(m[0])}
+  if((m=s.match(/ (el )?(\d{1,2}) de ([a-z]+)/))&&mesIdx(m[3])){let d=new Date(t.getFullYear(),mesIdx(m[3])-1,+m[2]);if(d<t)d.setFullYear(d.getFullYear()+1);fecha=d;quita.push(m[0])}
+  else if((m=s.match(/ pasado mañana /))){fecha=plus(2);quita.push(m[0])}
+  else if((m=s.match(/ mañana /))){fecha=plus(1);quita.push(m[0])}
+  else if((m=s.match(/ hoy /))){fecha=plus(0);quita.push(m[0])}
+  else if((m=s.match(/ (el |este |el próximo )?(lunes|martes|miércoles|miercoles|jueves|viernes|sábado|sabado|domingo)( que viene)? /))){
+    const nombre=m[2].replace("miercoles","miércoles").replace("sabado","sábado");let k=(DIAS.indexOf(nombre)-t.getDay()+7)%7;if(k===0)k=7;fecha=plus(k);quita.push(m[0])}
+  let titulo=" "+txt+" ";quita.forEach(q=>{titulo=titulo.replace(new RegExp(q.trim().replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"i")," ")});
+  titulo=cap(titulo.replace(/\s+/g," ").trim().replace(/^(tengo|apunta|recuérdame|recuerdame)\s+/i,""));
+  if(!titulo)return [];
+  if(fecha&&hora)return [{kind:"cita",title:titulo,date:iso(fecha),time:hora}];
+  if(fecha)return [{kind:/(cita|cena|comida|reunión|reunion|médico|medico|dentista|clase|entrevista)/i.test(titulo)?"cita":"tarea",title:titulo,date:iso(fecha),due:iso(fecha),time:""}];
+  return [{kind:"tarea",title:titulo,due:iso(t)}];
+}
+
+$("askForm").addEventListener("submit",e=>{
+  e.preventDefault();const txt=$("askInput").value.trim();if(!txt)return;
+  $("askBtn").disabled=true;$("askBtn").textContent="Pensando…";
+  setTimeout(()=>{
+    const ok=interpretar(txt).map(guardar).filter(Boolean);
+    if(ok.length){toast(ok.join(" · "));$("askInput").value=""}else toast("No lo he entendido. Prueba con «cita con el médico el 3 de diciembre a las 10».",true);
+    $("askBtn").disabled=false;$("askBtn").textContent="Añadir";
+  },550);
+});
+document.querySelectorAll(".ideas button").forEach(b=>b.addEventListener("click",()=>{$("askInput").value=b.textContent;$("askForm").requestSubmit()}));
+$("compraForm").addEventListener("submit",e=>{e.preventDefault();const v=$("compraInput").value.trim();if(!v)return;v.split(",").map(s=>s.trim()).filter(Boolean).forEach(it=>guardar({kind:"compra",item:cap(it)}));$("compraInput").value=""});
+$("limpiarCompra").addEventListener("click",()=>{state.compra=state.compra.filter(x=>!x.done);render()});
+function syncManual(){const v=$("manTipo").value;$("lFecha").hidden=v==="mensual"||v==="diaria";$("lHora").hidden=v!=="cita";$("lDia").hidden=v!=="mensual"}
+$("manTipo").addEventListener("change",syncManual);syncManual();
+$("manForm").addEventListener("submit",e=>{e.preventDefault();const k=$("manTipo").value,ti=$("manTitulo").value.trim(),f=$("manFecha").value;let o={kind:k};
+  if(k==="cumple"){if(!f)return toast("Pon la fecha del cumple",true);const [,mm,dd]=f.split("-");o={kind:k,name:ti,day:+dd,month:+mm}}
+  else if(k==="cita"){if(!f)return toast("Pon la fecha de la cita",true);o={kind:k,title:ti,date:f,time:$("manHora").value}}
+  else if(k==="mensual"){o={kind:k,title:ti,day:+$("manDia").value};if(!o.day)return toast("Pon el día del mes",true)}
+  else if(k==="diaria")o={kind:k,title:ti};else o={kind:k,title:ti,due:f||iso(hoy0())};
+  const r=guardar(o);if(r){toast(r);$("manForm").reset();syncManual()}});
+render();
+</script>
+</body>
+</html>
