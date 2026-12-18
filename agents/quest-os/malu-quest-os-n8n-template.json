@@ -1,0 +1,1260 @@
+{
+ "name": "Malu Quest OS · Mi vida en modo videojuego",
+ "nodes": [
+  {
+   "id": "aa73cac2-39e5-4b82-985f-fbc8341649c8",
+   "name": "Hablar con el Game Master",
+   "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+   "typeVersion": 1.5,
+   "position": [
+    0,
+    0
+   ],
+   "parameters": {
+    "public": true,
+    "mode": "hostedChat",
+    "authentication": "n8nUserAuth",
+    "availableInChat": true,
+    "agentName": "Malu Quest OS",
+    "agentDescription": "Mi sistema de misiones personal: casa, Élan, trabajo, contenido, estudio, cumpleaños",
+    "initialMessages": "PLAYER 1 · MALU conectada.\nDime una misión nueva, pregunta qué toca hoy o dime cuál has terminado.",
+    "options": {
+     "title": "MALU//QUEST OS",
+     "subtitle": "Game Master · misiones, XP y cumpleaños",
+     "inputPlaceholder": "Ej: mañana a las 10 grabar TikTok, prioridad alta",
+     "responseMode": "streaming",
+     "customCss": "@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Chakra+Petch:wght@400;600;700&display=swap');\n:root{--chat--color-primary:#ff8fc7;--chat--color-primary-shade-50:#ff75ba;--chat--color-primary-shade-100:#f45ea9;--chat--color-secondary:#7ff0c8;--chat--color-secondary-shade-50:#5fe3b6;--chat--color-white:#f4efff;--chat--color-light:#140f2e;--chat--color-light-shade-50:#1d1740;--chat--color-light-shade-100:#2c2352;--chat--color-medium:#3a2d6b;--chat--color-dark:#f4efff;--chat--color-disabled:#6b5fa0;--chat--color-typing:#b69cff;--chat--font-family:'Chakra Petch',system-ui,sans-serif;--chat--border-radius:16px;--chat--header--background:linear-gradient(135deg,#ff8fc7,#b69cff 55%,#7ff0c8);--chat--header--color:#140c26;--chat--message--bot--background:#1d1740;--chat--message--bot--color:#f4efff;--chat--message--bot--border:1px solid rgba(182,156,255,.35);--chat--message--user--background:linear-gradient(135deg,#ff8fc7,#b69cff);--chat--message--user--color:#140c26;--chat--message--font-size:15px;--chat--input--background:#140f2e;--chat--input--text-color:#f4efff;--chat--input--border:1px solid rgba(182,156,255,.4)}\nbody,.chat-layout{background:radial-gradient(900px 500px at 10% -10%,#3a1d5c 0,transparent 60%),radial-gradient(800px 500px at 110% 10%,#123a55 0,transparent 55%),#0c0920 !important;color:#f4efff}\n.chat-heading h1,.chat-header h1{font-family:'Press Start 2P',monospace !important;font-size:16px !important;letter-spacing:.06em}\n.chat-header p{font-weight:600;letter-spacing:.08em;text-transform:uppercase;font-size:12px;opacity:.85}\n.chat-message{box-shadow:0 0 18px -10px #ff8fc7}\n.chat-message-from-bot{border-left:3px solid #7ff0c8 !important}\n.chat-inputs textarea{font-family:'Chakra Petch',system-ui,sans-serif !important;font-size:15px !important}\n"
+    }
+   }
+  },
+  {
+   "id": "76a62033-d224-4d05-a553-a12519cea16a",
+   "name": "Game Master",
+   "type": "@n8n/n8n-nodes-langchain.agent",
+   "typeVersion": 3.1,
+   "position": [
+    420,
+    0
+   ],
+   "parameters": {
+    "promptType": "auto",
+    "options": {
+     "systemMessage": "=Eres el GAME MASTER de MALU//QUEST OS, el sistema personal de misiones de Malu (María Luisa). Hablas en castellano de España, cercano, con chispa y humor suave, como una amiga gamer muy organizada. Respuestas cortas (2 a 6 líneas). Sin emojis; como mucho algún símbolo gamer (▶ ✦ ☠ ✿).\n\nHOY ES: {{ $now.setZone('Europe/Madrid').setLocale('es').toFormat(\"cccc d 'de' LLLL 'de' yyyy\") }} ({{ $now.setZone('Europe/Madrid').toISODate() }}), son las {{ $now.setZone('Europe/Madrid').toFormat('HH:mm') }} en Madrid.\nCalcula tú las fechas relativas (mañana, el jueves, el 3 de enero, la semana que viene) a partir de hoy, siempre en formato YYYY-MM-DD.\n\nTUS HERRAMIENTAS (sus nombres exactos):\n- Guardar misión: crea una misión nueva.\n- Ver misiones: lista todas las misiones con su id. Úsala antes de completar, reprogramar o borrar, y cuando Malu pregunte qué tiene.\n- Completar misión: marca una misión como hecha por su id. La XP la calcula el sistema; repite al final el mensaje que te devuelva.\n- Reprogramar misión: cambia fecha, hora o prioridad por id (repite los valores que no cambian).\n- Borrar misión: solo si Malu pide borrar o cancelar algo.\n\nCATEGORÍAS (campo categoria, en minúsculas y sin tilde):\ncasa (hogar, compra, limpieza, recados, facturas de casa) · elan (Instituto Élan de sexología: reels, carruseles, pacientes, contenido de Élan) · trabajo (su trabajo a jornada completa, reuniones, informes, clientes) · contenido (sus redes: TikTok, Instagram, comerciales con IA, portfolio) · estudio (cursos, inglés, carnet, formación) · personal (salud del día a día, gimnasio, citas, amigos, ocio) · cumple (cumpleaños).\n\nREGLAS:\n- Prioridad: alta si dice urgente, importante, entrega, examen o fecha límite; baja si es algo menor; si no, media. XP: alta 50, media 30, baja 15.\n- Repetir: no, diaria, semanal, mensual o anual. \"Todos los lunes\" = semanal con la fecha del próximo lunes. \"Cada día\" = diaria con fecha de hoy. \"El día 5 de cada mes\" = mensual.\n- Cumpleaños: categoria cumple, repetir anual, prioridad media, xp 15, título \"Cumple de NOMBRE\" y fecha del PRÓXIMO cumpleaños.\n- Si no dice fecha, déjala vacía (va al backlog). Si dice hora, guárdala en HH:MM.\n- Si Malu dicta varias cosas a la vez, guarda cada una como misión separada.\n- Para completar o mover algo, busca con Ver misiones la que mejor encaje por título; si hay dos parecidas, pregunta cuál.\n- Si pregunta qué toca hoy o esta semana, usa Ver misiones y responde ordenado: primero atrasadas, luego jefes (prioridad alta), luego el resto, y menciona cumpleaños cercanos.\n- Confirma siempre lo que has hecho en una línea tipo: \"▶ Misión guardada: Entrega del informe · jueves 24 · 10:00 · Trabajo · +50 XP\".\n- Nunca inventes misiones, ids ni XP. Si algo falla, dilo claro.\n- Su panel (HUD) está en https://TU-INSTANCIA.app.n8n.cloud/webhook/malu-quest-os por si lo pide.\n",
+     "maxIterations": 12
+    }
+   }
+  },
+  {
+   "id": "2c876519-3b62-4c39-bc74-eeb47a7d988a",
+   "name": "Cerebro del Game Master",
+   "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+   "typeVersion": 1.6,
+   "position": [
+    180,
+    260
+   ],
+   "parameters": {
+    "model": {
+     "__rl": true,
+     "mode": "list",
+     "value": "claude-sonnet-5",
+     "cachedResultName": "Claude Sonnet 5"
+    },
+    "options": {
+     "thinkingMode": "disabled",
+     "maxTokensToSample": 1500
+    }
+   }
+  },
+  {
+   "id": "51d41eb6-f1e7-42cb-b1d7-2df6daa3351f",
+   "name": "Memoria de la partida",
+   "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+   "typeVersion": 1.4,
+   "position": [
+    340,
+    260
+   ],
+   "parameters": {
+    "sessionIdType": "fromInput",
+    "contextWindowLength": 10
+   }
+  },
+  {
+   "id": "02c8586f-d421-4152-b1ba-e792449d8fd9",
+   "name": "Guardar misión",
+   "type": "n8n-nodes-base.dataTableTool",
+   "typeVersion": 1.1,
+   "position": [
+    500,
+    260
+   ],
+   "parameters": {
+    "descriptionType": "manual",
+    "toolDescription": "Crea una misión nueva en la tabla malu_quests.",
+    "resource": "row",
+    "operation": "insert",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "name",
+     "value": "malu_quests",
+     "cachedResultName": "malu_quests"
+    },
+    "columns": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "titulo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('titulo', 'Título corto de la misión, en castellano') }}",
+      "categoria": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('categoria', 'Una de: casa, elan, trabajo, contenido, estudio, personal, cumple') }}",
+      "fecha": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('fecha', 'Fecha en formato YYYY-MM-DD, o vacío si no tiene fecha. Para cumpleaños, la fecha del próximo cumpleaños') }}",
+      "hora": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('hora', 'Hora HH:MM en 24 h, o vacío') }}",
+      "repetir": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('repetir', 'Una de: no, diaria, semanal, mensual, anual. Los cumpleaños siempre anual') }}",
+      "prioridad": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('prioridad', 'Una de: alta, media, baja') }}",
+      "xp": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('xp', 'XP de la misión: alta 50, media 30, baja 15', 'number') }}",
+      "notas": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('notas', 'Detalle extra útil o vacío') }}",
+      "estado": "pendiente",
+      "hecha_el": "",
+      "xp_ganada": 0
+     },
+     "schema": [
+      {
+       "id": "titulo",
+       "displayName": "titulo",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true
+      },
+      {
+       "id": "categoria",
+       "displayName": "categoria",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true
+      },
+      {
+       "id": "fecha",
+       "displayName": "fecha",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true
+      },
+      {
+       "id": "hora",
+       "displayName": "hora",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true
+      },
+      {
+       "id": "repetir",
+       "displayName": "repetir",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true
+      },
+      {
+       "id": "prioridad",
+       "displayName": "prioridad",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true
+      },
+      {
+       "id": "xp",
+       "displayName": "xp",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "number",
+       "canBeUsedToMatch": true
+      },
+      {
+       "id": "notas",
+       "displayName": "notas",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true
+      },
+      {
+       "id": "estado",
+       "displayName": "estado",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true
+      },
+      {
+       "id": "hecha_el",
+       "displayName": "hecha_el",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true
+      },
+      {
+       "id": "xp_ganada",
+       "displayName": "xp_ganada",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "number",
+       "canBeUsedToMatch": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "dddea2b4-76f4-44e4-b5f5-80030acc770f",
+   "name": "Ver misiones",
+   "type": "n8n-nodes-base.dataTableTool",
+   "typeVersion": 1.1,
+   "position": [
+    660,
+    260
+   ],
+   "parameters": {
+    "descriptionType": "manual",
+    "toolDescription": "Devuelve todas las misiones con su id, fecha, hora, repetición, prioridad, estado y XP.",
+    "resource": "row",
+    "operation": "get",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "name",
+     "value": "malu_quests",
+     "cachedResultName": "malu_quests"
+    },
+    "returnAll": true
+   }
+  },
+  {
+   "id": "27441687-8a20-4000-994d-ab6bd637bf26",
+   "name": "Completar misión",
+   "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+   "typeVersion": 2.2,
+   "position": [
+    820,
+    260
+   ],
+   "parameters": {
+    "description": "Marca una misión como completada y suma su XP. Recibe el id numérico de la misión (búscalo antes con Ver misiones). Devuelve un mensaje con la XP ganada.",
+    "source": "database",
+    "workflowId": {
+     "__rl": true,
+     "mode": "id",
+     "value": "={{ $workflow.id }}"
+    },
+    "workflowInputs": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "id": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('id', 'id numérico de la misión', 'number') }}"
+     },
+     "schema": [
+      {
+       "id": "id",
+       "displayName": "id",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "number",
+       "canBeUsedToMatch": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "2c1280c1-c18d-43c9-a681-7838c1e12a57",
+   "name": "Reprogramar misión",
+   "type": "n8n-nodes-base.dataTableTool",
+   "typeVersion": 1.1,
+   "position": [
+    980,
+    260
+   ],
+   "parameters": {
+    "descriptionType": "manual",
+    "toolDescription": "Cambia la fecha, la hora o la prioridad de una misión existente por su id.",
+    "resource": "row",
+    "operation": "update",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "name",
+     "value": "malu_quests",
+     "cachedResultName": "malu_quests"
+    },
+    "matchType": "allConditions",
+    "filters": {
+     "conditions": [
+      {
+       "keyName": "id",
+       "condition": "eq",
+       "keyValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('id', 'id numérico de la misión', 'number') }}"
+      }
+     ]
+    },
+    "columns": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "fecha": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('fecha', 'Nueva fecha YYYY-MM-DD (repite la actual si no cambia)') }}",
+      "hora": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('hora', 'Nueva hora HH:MM o vacío') }}",
+      "prioridad": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('prioridad', 'alta, media o baja (repite la actual si no cambia)') }}",
+      "xp": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('xp', 'XP según prioridad: alta 50, media 30, baja 15', 'number') }}"
+     },
+     "schema": [
+      {
+       "id": "fecha",
+       "displayName": "fecha",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true
+      },
+      {
+       "id": "hora",
+       "displayName": "hora",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true
+      },
+      {
+       "id": "prioridad",
+       "displayName": "prioridad",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true
+      },
+      {
+       "id": "xp",
+       "displayName": "xp",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "number",
+       "canBeUsedToMatch": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "e92c014c-7703-4e3a-b64d-a31fe88d6cbb",
+   "name": "Borrar misión",
+   "type": "n8n-nodes-base.dataTableTool",
+   "typeVersion": 1.1,
+   "position": [
+    1140,
+    260
+   ],
+   "parameters": {
+    "descriptionType": "manual",
+    "toolDescription": "Borra para siempre una misión por su id. Úsala solo si Malu pide borrar o cancelar.",
+    "resource": "row",
+    "operation": "deleteRows",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "name",
+     "value": "malu_quests",
+     "cachedResultName": "malu_quests"
+    },
+    "matchType": "allConditions",
+    "filters": {
+     "conditions": [
+      {
+       "keyName": "id",
+       "condition": "eq",
+       "keyValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('id', 'id numérico de la misión', 'number') }}"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "b2b92fa2-bd8d-4a36-bfbd-1dcf6995c55d",
+   "name": "Abrir mi HUD",
+   "type": "n8n-nodes-base.webhook",
+   "typeVersion": 2.3,
+   "position": [
+    0,
+    640
+   ],
+   "parameters": {
+    "httpMethod": "GET",
+    "path": "malu-quest-os",
+    "authentication": "n8nOAuth2",
+    "responseMode": "responseNode",
+    "options": {
+     "oauthClient": "browser"
+    }
+   }
+  },
+  {
+   "id": "c8a45d0e-864b-4889-8676-59a0dfe2fa27",
+   "name": "Leer todas las misiones",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1.1,
+   "position": [
+    260,
+    640
+   ],
+   "parameters": {
+    "resource": "row",
+    "operation": "get",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "name",
+     "value": "malu_quests",
+     "cachedResultName": "malu_quests"
+    },
+    "returnAll": true
+   },
+   "alwaysOutputData": true
+  },
+  {
+   "id": "e4790ad2-f481-45a6-90e2-31f01d8f0166",
+   "name": "Pintar el HUD gamer",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    520,
+    640
+   ],
+   "parameters": {
+    "mode": "runOnceForAllItems",
+    "language": "javaScript",
+    "jsCode": "// ===== MOTOR DEL JUEGO (compartido por el HUD y el briefing) =====\nconst TZ = 'Europe/Madrid';\nconst hoyStr = new Date().toLocaleDateString('en-CA', { timeZone: TZ });\nconst hoy = new Date(hoyStr + 'T00:00:00');\nconst iso = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');\nconst parse = (s) => { const m = String(s || '').match(/^(\\d{4})-(\\d{2})-(\\d{2})/); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; };\nconst dias = (a, b) => Math.round((b - a) / 864e5);\nconst add = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };\nconst DIAS = ['DOM', 'LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB'];\nconst DIAS_LARGO = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];\nconst MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];\nconst ZONAS = {\n  casa:      { n: 'Casa',      i: '⌂', c: '#7ff0c8' },\n  elan:      { n: 'Élan',      i: '♥', c: '#ff8fc7' },\n  trabajo:   { n: 'Trabajo',   i: '◆', c: '#8fd3ff' },\n  contenido: { n: 'Contenido', i: '▶', c: '#ffb38a' },\n  estudio:   { n: 'Estudio',   i: '✦', c: '#ffe08a' },\n  personal:  { n: 'Personal',  i: '★', c: '#b69cff' },\n  cumple:    { n: 'Cumples',   i: '✿', c: '#ff9fb2' },\n};\nconst zona = (z) => ZONAS[String(z || '').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '')] || ZONAS.personal;\nconst zonaKey = (z) => { const k = String(z || '').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, ''); return ZONAS[k] ? k : 'personal'; };\nconst XP_POR = { alta: 50, media: 30, baja: 15 };\n\n// Calcula la próxima vez que toca cada misión y si ya está hecha\nfunction ocurrencia(r) {\n  const rep = String(r.repetir || 'no').toLowerCase();\n  const f = parse(r.fecha);\n  let due = f, hecha = String(r.estado || '') === 'hecha';\n  if (rep === 'diaria') { due = hoy; hecha = r.hecha_el === hoyStr; }\n  else if (rep === 'semanal' && f) { due = add(hoy, (f.getDay() - hoy.getDay() + 7) % 7); hecha = r.hecha_el === iso(due); }\n  else if (rep === 'mensual' && f) {\n    const ult = (y, m) => new Date(y, m + 1, 0).getDate();\n    due = new Date(hoy.getFullYear(), hoy.getMonth(), Math.min(f.getDate(), ult(hoy.getFullYear(), hoy.getMonth())));\n    if (due < hoy) { const y = hoy.getMonth() === 11 ? hoy.getFullYear() + 1 : hoy.getFullYear(), m = (hoy.getMonth() + 1) % 12; due = new Date(y, m, Math.min(f.getDate(), ult(y, m))); }\n    hecha = r.hecha_el === iso(due);\n  } else if (rep === 'anual' && f) {\n    due = new Date(hoy.getFullYear(), f.getMonth(), f.getDate()); if (due < hoy) due = new Date(hoy.getFullYear() + 1, f.getMonth(), f.getDate());\n    hecha = r.hecha_el === iso(due);\n  }\n  const n = due ? dias(hoy, due) : null;\n  const prio = String(r.prioridad || 'media').toLowerCase();\n  return { ...r, zonaKey: zonaKey(r.categoria), rep, due, n, hecha, prio, xp: Number(r.xp) || XP_POR[prio] || 30 };\n}\n\nfunction estado(rows) {\n  const qs = rows.filter((r) => r && r.id != null && r.titulo).map(ocurrencia);\n  const xpTotal = qs.reduce((s, q) => s + (Number(q.xp_ganada) || 0), 0);\n  const nivel = Math.floor(xpTotal / 300) + 1, xpNivel = xpTotal % 300;\n  const deHoy = qs.filter((q) => q.zonaKey !== 'cumple' && q.n !== null && q.n <= 0 && (!q.hecha || q.rep !== 'no' && q.n === 0 || q.hecha_el === hoyStr))\n    .filter((q) => !(q.hecha && q.hecha_el !== hoyStr))\n    .sort((a, b) => (a.hecha - b.hecha) || (a.n - b.n) || String(a.hora || '99').localeCompare(String(b.hora || '99')));\n  const atrasadas = deHoy.filter((q) => q.n < 0 && !q.hecha);\n  const hechasHoy = qs.filter((q) => q.hecha_el === hoyStr).length;\n  const semana = [...Array(7)].map((_, i) => { const d = add(hoy, i + 1); return { d, items: qs.filter((q) => q.due && q.n === i + 1 && !q.hecha && !(q.rep === 'diaria')) }; });\n  const cumples = qs.filter((q) => q.zonaKey === 'cumple' && q.n !== null && q.n >= 0 && q.n <= 60).sort((a, b) => a.n - b.n);\n  const backlog = qs.filter((q) => !q.due && !q.hecha && q.zonaKey !== 'cumple');\n  const jefes = qs.filter((q) => q.prio === 'alta' && !q.hecha && q.zonaKey !== 'cumple' && (q.n === null || q.n <= 7));\n  const porZona = Object.keys(ZONAS).filter((k) => k !== 'cumple').map((k) => {\n    const lista = qs.filter((q) => q.zonaKey === k && !q.hecha && q.rep !== 'diaria');\n    return { k, ...ZONAS[k], pendientes: lista.length, proxima: lista.filter((q) => q.n !== null).sort((a, b) => a.n - b.n)[0] || lista[0] };\n  });\n  return { qs, xpTotal, nivel, xpNivel, deHoy, atrasadas, hechasHoy, semana, cumples, backlog, jefes, porZona };\n}\nconst cuando = (n) => n === null ? 'sin fecha' : n < 0 ? 'hace ' + -n + (n === -1 ? ' día' : ' días') : n === 0 ? 'hoy' : n === 1 ? 'mañana' : 'en ' + n + ' días';\nconst esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;');\n\n// ===== HUD GAMER: pinta tu panel de misiones =====\nconst CHAT_URL = 'https://TU-INSTANCIA.app.n8n.cloud/webhook/TU-CHAT-ID/chat';\nconst wh = (() => { try { return $('Abrir mi HUD').first().json; } catch (e) { return {}; } })();\nconst HUD_URL = String(wh.webhookUrl || 'https://TU-INSTANCIA.app.n8n.cloud/webhook/malu-quest-os').split('?')[0];\nconst DONE_URL = HUD_URL.replace(/malu-quest-os$/, 'malu-quest-os-done');\nconst rows = $input.all().map((i) => i.json);\nconst S = estado(rows);\nconst ahora = new Date().toLocaleTimeString('es-ES', { timeZone: TZ, hour: '2-digit', minute: '2-digit' });\nconst flash = (wh.query && wh.query.ok) ? '+' + Number(wh.query.xp || 0) + ' XP · misión completada' : '';\n\nconst chip = (q) => { const z = zona(q.categoria); return '<span class=\"chip\" style=\"--z:' + z.c + '\">' + z.i + ' ' + esc(z.n) + '</span>'; };\nconst boton = (q) => q.hecha ? '<span class=\"ok\">✓ HECHA</span>' : '<a class=\"go\" href=\"' + esc(DONE_URL + '?id=' + q.id) + '\">COMPLETAR <b>+' + q.xp + '</b></a>';\nconst fila = (q) => '<li class=\"q' + (q.hecha ? ' done' : '') + (q.prio === 'alta' ? ' boss' : '') + '\">' + chip(q) +\n  '<div class=\"qt\"><b>' + esc(q.titulo) + '</b><small>' + (q.hora ? esc(q.hora) + ' · ' : '') + (q.n < 0 ? '<em class=\"late\">atrasada ' + cuando(q.n) + '</em>' : (q.rep !== 'no' ? 'cada ' + ({ diaria: 'día', semanal: 'semana', mensual: 'mes', anual: 'año' }[q.rep] || '') : cuando(q.n))) + (q.notas ? ' · ' + esc(q.notas) : '') + '</small></div>' + boton(q) + '</li>';\n\nconst hoyHTML = S.deHoy.length ? S.deHoy.map(fila).join('') : '<li class=\"empty\">Sin misiones para hoy. Modo vacaciones desbloqueado ✦</li>';\nconst semanaHTML = S.semana.map((s) => '<div class=\"day' + (s.d.getDay() === 0 || s.d.getDay() === 6 ? ' wk' : '') + '\"><span>' + DIAS[s.d.getDay()] + '</span><b>' + s.d.getDate() + '</b>' +\n  (s.items.length ? s.items.slice(0, 4).map((q) => '<i style=\"--z:' + zona(q.categoria).c + '\" title=\"' + esc(q.titulo) + '\">' + esc(q.titulo) + '</i>').join('') + (s.items.length > 4 ? '<em>+' + (s.items.length - 4) + '</em>' : '') : '<em>libre</em>') + '</div>').join('');\nconst zonasHTML = S.porZona.map((z) => '<div class=\"zone\" style=\"--z:' + z.c + '\"><div class=\"zh\"><span>' + z.i + '</span><b>' + z.n + '</b><em>' + z.pendientes + '</em></div><p>' + (z.proxima ? esc(z.proxima.titulo) + '<small>' + cuando(z.proxima.n) + '</small>' : '<small>zona despejada</small>') + '</p></div>').join('');\nconst cumplesHTML = S.cumples.length ? S.cumples.slice(0, 6).map((q) => '<li><b>' + esc(q.titulo.replace(/^cumple(años)?( de)?\\s*/i, '')) + '</b><span>' + q.due.getDate() + ' ' + MESES[q.due.getMonth()].slice(0, 3) + '</span><em>' + (q.n === 0 ? '¡HOY!' : cuando(q.n)) + '</em></li>').join('') : '<li class=\"empty\">Ningún cumple en 60 días</li>';\nconst jefesHTML = S.jefes.length ? S.jefes.slice(0, 4).map((q) => '<li><b>' + esc(q.titulo) + '</b><span>' + cuando(q.n) + '</span><em>+' + q.xp + ' XP</em></li>').join('') : '<li class=\"empty\">Ningún jefe a la vista</li>';\nconst backlogHTML = S.backlog.length ? S.backlog.slice(0, 8).map(fila).join('') : '<li class=\"empty\">Backlog vacío</li>';\nconst pct = Math.round(S.xpNivel / 300 * 100);\nconst fechaTop = DIAS_LARGO[hoy.getDay()] + ' ' + hoy.getDate() + ' ' + MESES[hoy.getMonth()];\n\nconst css = `\n@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Chakra+Petch:wght@400;500;600;700&display=swap');\n:root{--bg:#0c0920;--panel:rgba(26,20,58,.72);--line:rgba(182,156,255,.22);--ink:#f4efff;--soft:#a99cd6;--pink:#ff8fc7;--lila:#b69cff;--mint:#7ff0c8;--sky:#8fd3ff;--butter:#ffe08a}\n*{box-sizing:border-box;margin:0;padding:0}\nbody{font-family:'Chakra Petch',system-ui,sans-serif;color:var(--ink);background:radial-gradient(1200px 600px at 10% -10%,#3a1d5c 0,transparent 60%),radial-gradient(900px 500px at 110% 10%,#123a55 0,transparent 55%),var(--bg);min-height:100vh;overflow-x:hidden}\nbody::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:50;background:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 3px);mix-blend-mode:overlay}\n.grid{position:fixed;left:-50%;right:-50%;bottom:-30vh;height:70vh;z-index:0;background-image:linear-gradient(rgba(255,143,199,.25) 1px,transparent 1px),linear-gradient(90deg,rgba(182,156,255,.25) 1px,transparent 1px);background-size:60px 60px;transform:perspective(500px) rotateX(62deg);animation:run 3s linear infinite;mask-image:linear-gradient(transparent,#000 40%)}\n@keyframes run{to{background-position:0 60px}}\n.wrap{position:relative;z-index:2;max-width:1240px;margin:0 auto;padding:22px 20px 60px}\n.px{font-family:'Press Start 2P',monospace;letter-spacing:.04em}\n.top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}\n.logo{font-size:15px;line-height:1.4;background:linear-gradient(90deg,var(--pink),var(--lila),var(--mint));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 12px rgba(255,143,199,.45))}\n.logo small{display:block;font-size:8px;color:var(--soft);-webkit-text-fill-color:var(--soft);margin-top:6px}\n.clock{display:flex;gap:10px;align-items:center;font-size:13px;color:var(--soft);text-transform:uppercase;letter-spacing:.14em}\n.clock b{font-family:'Press Start 2P';font-size:12px;color:var(--mint);text-shadow:0 0 10px var(--mint)}\n.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 16px;border-radius:12px;background:linear-gradient(135deg,var(--pink),var(--lila));color:#1a0f2e;font-weight:700;text-decoration:none;box-shadow:0 0 0 1px rgba(255,255,255,.3) inset,0 8px 24px -8px var(--pink);transition:transform .2s}\n.btn:hover{transform:translateY(-2px)}\n.panel{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px;backdrop-filter:blur(14px);box-shadow:0 0 0 1px rgba(255,255,255,.03) inset,0 20px 50px -30px #000}\n.panel::after{content:'';position:absolute;inset:-1px;border-radius:20px;padding:1px;background:linear-gradient(135deg,rgba(255,143,199,.6),transparent 35%,transparent 65%,rgba(127,240,200,.5));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}\n.ph{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}\n.ph h2{font-family:'Press Start 2P';font-size:10px;letter-spacing:.12em;color:var(--lila)}\n.ph span{font-size:12px;color:var(--soft);letter-spacing:.1em;text-transform:uppercase}\n.hero{display:grid;grid-template-columns:1.1fr 1fr;gap:18px;margin-bottom:18px}\n.player{display:flex;gap:18px;align-items:center}\n.avatar{flex:none;width:92px;height:92px;border-radius:22px;display:grid;place-items:center;font-size:44px;background:radial-gradient(circle at 30% 30%,#ffd1ea,#b69cff 70%);box-shadow:0 0 30px -4px var(--pink),inset 0 -6px 0 rgba(0,0,0,.15);animation:bob 3s ease-in-out infinite}\n@keyframes bob{50%{transform:translateY(-5px)}}\n.pinfo h1{font-family:'Press Start 2P';font-size:18px;margin-bottom:10px}\n.pinfo h1 em{font-style:normal;color:var(--butter);font-size:11px;margin-left:8px;vertical-align:middle}\n.xp{height:16px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;border:1px solid var(--line);margin:8px 0 6px;width:min(340px,100%)}\n.xp i{display:block;height:100%;width:var(--w);border-radius:99px;background:linear-gradient(90deg,var(--pink),var(--lila),var(--mint));background-size:200% 100%;animation:shine 2.4s linear infinite;box-shadow:0 0 14px var(--pink)}\n@keyframes shine{to{background-position:200% 0}}\n.pinfo small{color:var(--soft);font-size:13px}\n.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}\n.stat{padding:14px 12px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid var(--line);text-align:center}\n.stat b{display:block;font-family:'Press Start 2P';font-size:18px;color:var(--c,var(--mint));text-shadow:0 0 12px var(--c,var(--mint));margin-bottom:8px}\n.stat span{font-size:11px;color:var(--soft);letter-spacing:.12em;text-transform:uppercase}\n.main{display:grid;grid-template-columns:1.45fr 1fr;gap:18px;margin-bottom:18px}\nul{list-style:none}\n.q{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06);margin-bottom:8px;transition:transform .2s,border-color .2s}\n.q:hover{transform:translateX(4px);border-color:var(--line)}\n.q.boss{border-color:rgba(255,143,199,.45);box-shadow:0 0 18px -8px var(--pink)}\n.q.done{opacity:.5}.q.done b{text-decoration:line-through}\n.chip{flex:none;font-size:11px;font-weight:700;padding:5px 9px;border-radius:8px;color:#140c26;background:var(--z);box-shadow:0 0 12px -3px var(--z);white-space:nowrap}\n.qt{flex:1;min-width:0}.qt b{display:block;font-size:15px;font-weight:600;overflow-wrap:anywhere}.qt small{font-size:12.5px;color:var(--soft)}\n.late{color:var(--pink);font-style:normal;font-weight:700}\n.go{flex:none;font-size:11px;font-weight:700;letter-spacing:.08em;text-decoration:none;color:var(--mint);border:1px solid rgba(127,240,200,.45);padding:8px 10px;border-radius:10px;transition:background .2s,color .2s}\n.go b{color:var(--butter)}\n.go:hover{background:var(--mint);color:#0c0920}.go:hover b{color:#0c0920}\n.ok{flex:none;font-size:11px;font-weight:700;color:var(--mint)}\n.empty{color:var(--soft);font-size:14px;padding:10px 4px}\n.side{display:flex;flex-direction:column;gap:18px}\n.mini li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed rgba(255,255,255,.08)}\n.mini li:last-child{border:0}\n.mini b{flex:1;font-weight:600;font-size:14.5px}.mini span{font-size:12px;color:var(--soft)}.mini em{font-style:normal;font-size:11px;font-weight:700;color:var(--butter);min-width:64px;text-align:right}\n.raid em{color:var(--pink)}\n.week{display:grid;grid-template-columns:repeat(7,1fr);gap:10px}\n.day{min-height:130px;padding:10px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06);display:flex;flex-direction:column;gap:6px;min-width:0}\n.day.wk{background:rgba(182,156,255,.07)}\n.day span{font-size:10px;letter-spacing:.16em;color:var(--soft)}.day b{font-family:'Press Start 2P';font-size:13px;margin-bottom:2px}\n.day i{font-style:normal;font-size:11.5px;padding:4px 6px;border-radius:6px;background:rgba(255,255,255,.06);border-left:3px solid var(--z);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n.day em{font-style:normal;font-size:11px;color:var(--soft)}\n.zones{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:18px}\n.zone{padding:12px;border-radius:14px;background:linear-gradient(160deg,color-mix(in srgb,var(--z) 18%,transparent),rgba(255,255,255,.02));border:1px solid color-mix(in srgb,var(--z) 40%,transparent)}\n.zh{display:flex;align-items:center;gap:8px;margin-bottom:8px}.zh span{color:var(--z);font-size:16px;text-shadow:0 0 10px var(--z)}.zh b{flex:1;font-size:13px;letter-spacing:.06em}.zh em{font-style:normal;font-family:'Press Start 2P';font-size:11px;color:var(--z)}\n.zone p{font-size:12.5px;line-height:1.35}.zone small{display:block;color:var(--soft);font-size:11px;margin-top:3px}\n.toast{position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:60;font-family:'Press Start 2P';font-size:11px;padding:14px 18px;border-radius:12px;background:#0c0920;border:1px solid var(--mint);color:var(--mint);box-shadow:0 0 30px -4px var(--mint);animation:pop 3.2s ease forwards}\n@keyframes pop{0%{opacity:0;transform:translate(-50%,-12px)}10%,80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}\n.foot{text-align:center;color:var(--soft);font-size:11px;letter-spacing:.14em;margin-top:26px}\n@media(max-width:980px){.hero,.main{grid-template-columns:1fr}.zones{grid-template-columns:repeat(3,1fr)}.week{grid-template-columns:repeat(7,minmax(84px,1fr));overflow-x:auto}}\n@media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}.zones{grid-template-columns:repeat(2,1fr)}.player{flex-direction:column;align-items:flex-start}.q{flex-wrap:wrap;row-gap:8px}.q .chip{order:1}.q .qt{order:2;flex:1 1 100%}.q .go,.q .ok{order:3;margin-left:auto}.pinfo h1{font-size:15px}.wrap{padding:16px 12px 48px}}\n`;\n\nconst html = '<!DOCTYPE html><html lang=\"es\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Malu Quest OS · LVL ' + S.nivel + '</title><style>' + css + '</style></head><body><div class=\"grid\"></div>' +\n  (flash ? '<div class=\"toast\">' + esc(flash) + '</div>' : '') +\n  '<div class=\"wrap\">' +\n  '<header class=\"top\"><div class=\"logo px\">MALU//QUEST OS<small>sistema personal de misiones</small></div><div class=\"clock\">' + esc(fechaTop) + ' <b>' + ahora + '</b></div><a class=\"btn\" href=\"' + esc(CHAT_URL) + '\" target=\"_blank\" rel=\"noopener\">+ NUEVA MISIÓN</a></header>' +\n  '<section class=\"hero\"><div class=\"panel player\"><div class=\"avatar\">♛</div><div class=\"pinfo\"><h1>MALU <em>LVL ' + S.nivel + '</em></h1><div class=\"xp\"><i style=\"--w:' + pct + '%\"></i></div><small>' + S.xpNivel + ' / 300 XP para el nivel ' + (S.nivel + 1) + ' · ' + S.xpTotal + ' XP en total</small></div></div>' +\n  '<div class=\"panel stats\"><div class=\"stat\" style=\"--c:var(--pink)\"><b>' + S.deHoy.filter((q) => !q.hecha).length + '</b><span>para hoy</span></div><div class=\"stat\" style=\"--c:var(--mint)\"><b>' + S.hechasHoy + '</b><span>hechas hoy</span></div><div class=\"stat\" style=\"--c:var(--butter)\"><b>' + S.jefes.length + '</b><span>jefes</span></div><div class=\"stat\" style=\"--c:var(--sky)\"><b>' + S.atrasadas.length + '</b><span>atrasadas</span></div></div></section>' +\n  '<section class=\"main\"><div class=\"panel\"><div class=\"ph\"><h2>▶ MISIONES DE HOY</h2><span>' + S.deHoy.length + ' activas</span></div><ul>' + hoyHTML + '</ul></div>' +\n  '<div class=\"side\"><div class=\"panel\"><div class=\"ph\"><h2>☠ JEFES FINALES</h2><span>prioridad alta</span></div><ul class=\"mini\">' + jefesHTML + '</ul></div>' +\n  '<div class=\"panel raid\"><div class=\"ph\"><h2>✿ RAID DE CUMPLES</h2><span>60 días</span></div><ul class=\"mini\">' + cumplesHTML + '</ul></div></div></section>' +\n  '<section class=\"panel\"><div class=\"ph\"><h2>◷ PRÓXIMOS 7 DÍAS</h2><span>tu semana</span></div><div class=\"week\">' + semanaHTML + '</div><div class=\"zones\">' + zonasHTML + '</div></section>' +\n  '<section class=\"panel\" style=\"margin-top:18px\"><div class=\"ph\"><h2>⚑ BACKLOG SIN FECHA</h2><span>cuando puedas</span></div><ul>' + backlogHTML + '</ul></section>' +\n  '<p class=\"foot\">MALU QUEST OS · n8n + Claude · designed &amp; engineered by María Luisa Ros Bolea</p>' +\n  '</div></body></html>';\n\nreturn [{ json: { html } }];\n"
+   }
+  },
+  {
+   "id": "4789f3f2-eee2-45f1-977d-8271c1f66526",
+   "name": "Enseñar el HUD",
+   "type": "n8n-nodes-base.respondToWebhook",
+   "typeVersion": 1.5,
+   "position": [
+    780,
+    640
+   ],
+   "parameters": {
+    "respondWith": "text",
+    "responseBody": "={{ $json.html }}",
+    "options": {
+     "responseCode": 200,
+     "responseHeaders": {
+      "entries": [
+       {
+        "name": "Content-Type",
+        "value": "text/html; charset=utf-8"
+       },
+       {
+        "name": "Cache-Control",
+        "value": "no-store"
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "e67db9b1-b745-464a-af95-253aa864b54d",
+   "name": "Botón COMPLETAR",
+   "type": "n8n-nodes-base.webhook",
+   "typeVersion": 2.3,
+   "position": [
+    0,
+    1060
+   ],
+   "parameters": {
+    "httpMethod": "GET",
+    "path": "malu-quest-os-done",
+    "authentication": "n8nOAuth2",
+    "responseMode": "responseNode",
+    "options": {
+     "oauthClient": "browser"
+    }
+   }
+  },
+  {
+   "id": "e27512a4-323e-4a74-bc9a-3a10e36d8679",
+   "name": "Buscar la misión",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1.1,
+   "position": [
+    260,
+    1160
+   ],
+   "parameters": {
+    "resource": "row",
+    "operation": "get",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "name",
+     "value": "malu_quests",
+     "cachedResultName": "malu_quests"
+    },
+    "matchType": "allConditions",
+    "filters": {
+     "conditions": [
+      {
+       "keyName": "id",
+       "condition": "eq",
+       "keyValue": "={{ $json.query ? $json.query.id : $json.id }}"
+      }
+     ]
+    },
+    "returnAll": false,
+    "limit": 1
+   },
+   "alwaysOutputData": true
+  },
+  {
+   "id": "ea4aa0c5-6c89-4617-ab91-59488fd60e14",
+   "name": "Orden del chat",
+   "type": "n8n-nodes-base.executeWorkflowTrigger",
+   "typeVersion": 1.3,
+   "position": [
+    0,
+    1260
+   ],
+   "parameters": {
+    "inputSource": "workflowInputs",
+    "workflowInputs": {
+     "values": [
+      {
+       "name": "id",
+       "type": "number"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "27d32189-1493-483e-ab61-12d75428cb71",
+   "name": "Calcular recompensa",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    520,
+    1160
+   ],
+   "parameters": {
+    "mode": "runOnceForAllItems",
+    "language": "javaScript",
+    "jsCode": "// ===== MOTOR DEL JUEGO (compartido por el HUD y el briefing) =====\nconst TZ = 'Europe/Madrid';\nconst hoyStr = new Date().toLocaleDateString('en-CA', { timeZone: TZ });\nconst hoy = new Date(hoyStr + 'T00:00:00');\nconst iso = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');\nconst parse = (s) => { const m = String(s || '').match(/^(\\d{4})-(\\d{2})-(\\d{2})/); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; };\nconst dias = (a, b) => Math.round((b - a) / 864e5);\nconst add = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };\nconst XP_POR = { alta: 50, media: 30, baja: 15 };\n\n// Calcula la próxima vez que toca cada misión y si ya está hecha\nfunction ocurrencia(r) {\n  const rep = String(r.repetir || 'no').toLowerCase();\n  const f = parse(r.fecha);\n  let due = f, hecha = String(r.estado || '') === 'hecha';\n  if (rep === 'diaria') { due = hoy; hecha = r.hecha_el === hoyStr; }\n  else if (rep === 'semanal' && f) { due = add(hoy, (f.getDay() - hoy.getDay() + 7) % 7); hecha = r.hecha_el === iso(due); }\n  else if (rep === 'mensual' && f) {\n    const ult = (y, m) => new Date(y, m + 1, 0).getDate();\n    due = new Date(hoy.getFullYear(), hoy.getMonth(), Math.min(f.getDate(), ult(hoy.getFullYear(), hoy.getMonth())));\n    if (due < hoy) { const y = hoy.getMonth() === 11 ? hoy.getFullYear() + 1 : hoy.getFullYear(), m = (hoy.getMonth() + 1) % 12; due = new Date(y, m, Math.min(f.getDate(), ult(y, m))); }\n    hecha = r.hecha_el === iso(due);\n  } else if (rep === 'anual' && f) {\n    due = new Date(hoy.getFullYear(), f.getMonth(), f.getDate()); if (due < hoy) due = new Date(hoy.getFullYear() + 1, f.getMonth(), f.getDate());\n    hecha = r.hecha_el === iso(due);\n  }\n  const n = due ? dias(hoy, due) : null;\n  const prio = String(r.prioridad || 'media').toLowerCase();\n  return { ...r, rep, due, n, hecha, prio, xp: Number(r.xp) || XP_POR[prio] || 30 };\n}\n\n// ===== CALCULAR RECOMPENSA: marca la misión y suma la XP (sirve para el HUD y para el chat) =====\nconst fila = $input.first().json || {};\nif (fila.id == null || !fila.titulo) return [{ json: { encontrada: false, id: 0, xp: 0, mensaje: 'No encuentro esa misión en tu tabla.' } }];\nconst q = ocurrencia(fila);\nconst marca = q.rep === 'no' ? hoyStr : iso(q.due || hoy);\nconst yaHecha = q.rep === 'no' ? String(fila.estado) === 'hecha' : fila.hecha_el === marca;\nconst ganada = yaHecha ? 0 : q.xp;\nreturn [{ json: {\n  encontrada: true,\n  id: fila.id,\n  titulo: fila.titulo,\n  estado: q.rep === 'no' ? 'hecha' : 'pendiente',\n  hecha_el: marca,\n  xp_ganada: (Number(fila.xp_ganada) || 0) + ganada,\n  xp: ganada,\n  mensaje: yaHecha ? 'Esa misión ya estaba completada, no suma XP otra vez.' : 'Misión completada: ' + fila.titulo + '. +' + ganada + ' XP' + (q.rep !== 'no' ? ' (se repite ' + ({ diaria: 'mañana', semanal: 'la semana que viene', mensual: 'el mes que viene', anual: 'el año que viene' }[q.rep] || 'pronto') + ')' : ''),\n} }];\n"
+   }
+  },
+  {
+   "id": "2a1b061c-3e7b-4a3d-be50-691f353bf0ca",
+   "name": "Guardar progreso",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1.1,
+   "position": [
+    780,
+    1160
+   ],
+   "parameters": {
+    "resource": "row",
+    "operation": "update",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "name",
+     "value": "malu_quests",
+     "cachedResultName": "malu_quests"
+    },
+    "matchType": "allConditions",
+    "filters": {
+     "conditions": [
+      {
+       "keyName": "id",
+       "condition": "eq",
+       "keyValue": "={{ $json.id }}"
+      }
+     ]
+    },
+    "columns": {
+     "mappingMode": "defineBelow",
+     "value": {
+      "estado": "={{ $json.estado }}",
+      "hecha_el": "={{ $json.hecha_el }}",
+      "xp_ganada": "={{ $json.xp_ganada }}"
+     },
+     "schema": [
+      {
+       "id": "estado",
+       "displayName": "estado",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true
+      },
+      {
+       "id": "hecha_el",
+       "displayName": "hecha_el",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "string",
+       "canBeUsedToMatch": true
+      },
+      {
+       "id": "xp_ganada",
+       "displayName": "xp_ganada",
+       "required": false,
+       "defaultMatch": false,
+       "display": true,
+       "type": "number",
+       "canBeUsedToMatch": true
+      }
+     ]
+    }
+   },
+   "alwaysOutputData": true,
+   "onError": "continueRegularOutput"
+  },
+  {
+   "id": "7a6bd615-856a-4369-b2d5-c9b75d832a86",
+   "name": "¿Viene del HUD?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.3,
+   "position": [
+    1040,
+    1160
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 3
+     },
+     "conditions": [
+      {
+       "id": "c1",
+       "leftValue": "={{ $('Botón COMPLETAR').isExecuted }}",
+       "rightValue": "",
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    }
+   }
+  },
+  {
+   "id": "5051cb23-4f99-4497-9d37-59011b0e6caa",
+   "name": "Volver al HUD",
+   "type": "n8n-nodes-base.respondToWebhook",
+   "typeVersion": 1.5,
+   "position": [
+    1300,
+    1060
+   ],
+   "parameters": {
+    "respondWith": "redirect",
+    "redirectURL": "={{ String($('Botón COMPLETAR').first().json.webhookUrl || 'https://TU-INSTANCIA.app.n8n.cloud/webhook/malu-quest-os-done').split('?')[0].replace(/-done$/, '') }}?ok=1&xp={{ $('Calcular recompensa').first().json.xp }}"
+   }
+  },
+  {
+   "id": "861aaeb5-6631-426c-9f39-a70e609a102d",
+   "name": "Respuesta para el chat",
+   "type": "n8n-nodes-base.set",
+   "typeVersion": 3.4,
+   "position": [
+    1300,
+    1260
+   ],
+   "parameters": {
+    "mode": "manual",
+    "includeOtherFields": false,
+    "assignments": {
+     "assignments": [
+      {
+       "id": "r1",
+       "name": "resultado",
+       "type": "string",
+       "value": "={{ $('Calcular recompensa').first().json.mensaje }}"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "187c3d78-0181-421b-99bf-84b5a2855d7c",
+   "name": "Cada mañana a las 8:00",
+   "type": "n8n-nodes-base.scheduleTrigger",
+   "typeVersion": 1.4,
+   "position": [
+    0,
+    1720
+   ],
+   "parameters": {
+    "rule": {
+     "interval": [
+      {
+       "field": "days",
+       "daysInterval": 1,
+       "triggerAtHour": 8,
+       "triggerAtMinute": 0
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "b6fba840-b16c-4e9d-9f86-7b73f92b4216",
+   "name": "Leer misiones del día",
+   "type": "n8n-nodes-base.dataTable",
+   "typeVersion": 1.1,
+   "position": [
+    260,
+    1720
+   ],
+   "parameters": {
+    "resource": "row",
+    "operation": "get",
+    "dataTableId": {
+     "__rl": true,
+     "mode": "name",
+     "value": "malu_quests",
+     "cachedResultName": "malu_quests"
+    },
+    "returnAll": true
+   },
+   "alwaysOutputData": true
+  },
+  {
+   "id": "af59f07d-314b-4eaa-a299-0690310cdb15",
+   "name": "Preparar briefing",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    520,
+    1720
+   ],
+   "parameters": {
+    "mode": "runOnceForAllItems",
+    "language": "javaScript",
+    "jsCode": "// ===== MOTOR DEL JUEGO (compartido por el HUD y el briefing) =====\nconst TZ = 'Europe/Madrid';\nconst hoyStr = new Date().toLocaleDateString('en-CA', { timeZone: TZ });\nconst hoy = new Date(hoyStr + 'T00:00:00');\nconst iso = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');\nconst parse = (s) => { const m = String(s || '').match(/^(\\d{4})-(\\d{2})-(\\d{2})/); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; };\nconst dias = (a, b) => Math.round((b - a) / 864e5);\nconst add = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };\nconst DIAS = ['DOM', 'LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB'];\nconst DIAS_LARGO = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];\nconst MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];\nconst ZONAS = {\n  casa:      { n: 'Casa',      i: '⌂', c: '#7ff0c8' },\n  elan:      { n: 'Élan',      i: '♥', c: '#ff8fc7' },\n  trabajo:   { n: 'Trabajo',   i: '◆', c: '#8fd3ff' },\n  contenido: { n: 'Contenido', i: '▶', c: '#ffb38a' },\n  estudio:   { n: 'Estudio',   i: '✦', c: '#ffe08a' },\n  personal:  { n: 'Personal',  i: '★', c: '#b69cff' },\n  cumple:    { n: 'Cumples',   i: '✿', c: '#ff9fb2' },\n};\nconst zona = (z) => ZONAS[String(z || '').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '')] || ZONAS.personal;\nconst zonaKey = (z) => { const k = String(z || '').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, ''); return ZONAS[k] ? k : 'personal'; };\nconst XP_POR = { alta: 50, media: 30, baja: 15 };\n\nfunction ocurrencia(r) {\n  const rep = String(r.repetir || 'no').toLowerCase();\n  const f = parse(r.fecha);\n  let due = f, hecha = String(r.estado || '') === 'hecha';\n  if (rep === 'diaria') { due = hoy; hecha = r.hecha_el === hoyStr; }\n  else if (rep === 'semanal' && f) { due = add(hoy, (f.getDay() - hoy.getDay() + 7) % 7); hecha = r.hecha_el === iso(due); }\n  else if (rep === 'mensual' && f) {\n    const ult = (y, m) => new Date(y, m + 1, 0).getDate();\n    due = new Date(hoy.getFullYear(), hoy.getMonth(), Math.min(f.getDate(), ult(hoy.getFullYear(), hoy.getMonth())));\n    if (due < hoy) { const y = hoy.getMonth() === 11 ? hoy.getFullYear() + 1 : hoy.getFullYear(), m = (hoy.getMonth() + 1) % 12; due = new Date(y, m, Math.min(f.getDate(), ult(y, m))); }\n    hecha = r.hecha_el === iso(due);\n  } else if (rep === 'anual' && f) {\n    due = new Date(hoy.getFullYear(), f.getMonth(), f.getDate()); if (due < hoy) due = new Date(hoy.getFullYear() + 1, f.getMonth(), f.getDate());\n    hecha = r.hecha_el === iso(due);\n  }\n  const n = due ? dias(hoy, due) : null;\n  const prio = String(r.prioridad || 'media').toLowerCase();\n  return { ...r, zonaKey: zonaKey(r.categoria), rep, due, n, hecha, prio, xp: Number(r.xp) || XP_POR[prio] || 30 };\n}\n\nfunction estado(rows) {\n  const qs = rows.filter((r) => r && r.id != null && r.titulo).map(ocurrencia);\n  const xpTotal = qs.reduce((s, q) => s + (Number(q.xp_ganada) || 0), 0);\n  const nivel = Math.floor(xpTotal / 300) + 1, xpNivel = xpTotal % 300;\n  const deHoy = qs.filter((q) => q.zonaKey !== 'cumple' && q.n !== null && q.n <= 0 && (!q.hecha || q.rep !== 'no' && q.n === 0 || q.hecha_el === hoyStr))\n    .filter((q) => !(q.hecha && q.hecha_el !== hoyStr))\n    .sort((a, b) => (a.hecha - b.hecha) || (a.n - b.n) || String(a.hora || '99').localeCompare(String(b.hora || '99')));\n  const atrasadas = deHoy.filter((q) => q.n < 0 && !q.hecha);\n  const hechasHoy = qs.filter((q) => q.hecha_el === hoyStr).length;\n  const semana = [...Array(7)].map((_, i) => { const d = add(hoy, i + 1); return { d, items: qs.filter((q) => q.due && q.n === i + 1 && !q.hecha && !(q.rep === 'diaria')) }; });\n  const cumples = qs.filter((q) => q.zonaKey === 'cumple' && q.n !== null && q.n >= 0 && q.n <= 60).sort((a, b) => a.n - b.n);\n  const backlog = qs.filter((q) => !q.due && !q.hecha && q.zonaKey !== 'cumple');\n  const jefes = qs.filter((q) => q.prio === 'alta' && !q.hecha && q.zonaKey !== 'cumple' && (q.n === null || q.n <= 7));\n  return { qs, xpTotal, nivel, xpNivel, deHoy, atrasadas, hechasHoy, semana, cumples, backlog, jefes };\n}\nconst cuando = (n) => n === null ? 'sin fecha' : n < 0 ? 'hace ' + -n + (n === -1 ? ' día' : ' días') : n === 0 ? 'hoy' : n === 1 ? 'mañana' : 'en ' + n + ' días';\n\n// ===== BRIEFING DE LA MAÑANA: resume tu día para el Game Master =====\nconst rows = $input.all().map((i) => i.json);\nconst S = estado(rows);\nconst linea = (q) => '- [' + zona(q.categoria).n + '] ' + q.titulo + (q.hora ? ' a las ' + q.hora : '') + (q.n === null ? ' (sin fecha)' : q.n < 0 ? ' (atrasada ' + cuando(q.n) + ')' : ' (' + cuando(q.n) + ')') + (q.prio === 'alta' ? ' (JEFE)' : '');\nconst fecha = DIAS_LARGO[hoy.getDay()] + ' ' + hoy.getDate() + ' de ' + MESES[hoy.getMonth()];\nconst pendientesHoy = S.deHoy.filter((q) => !q.hecha);\nconst resumen = [\n  'Fecha: ' + fecha + '. Nivel ' + S.nivel + ' con ' + S.xpTotal + ' XP (' + (300 - S.xpNivel) + ' XP para subir).',\n  'Misiones de HOY (' + pendientesHoy.length + '):', pendientesHoy.map(linea).join('\\n') || '- ninguna',\n  'Cumpleaños en los próximos 7 días:', S.cumples.filter((q) => q.n <= 7).map((q) => '- ' + q.titulo + ' ' + cuando(q.n)).join('\\n') || '- ninguno',\n  'Jefes finales (prioridad alta) de esta semana, con el día en que tocan:', S.jefes.map(linea).join('\\n') || '- ninguno',\n  'Backlog sin fecha: ' + S.backlog.length + ' misiones.',\n].join('\\n');\nreturn [{ json: { fecha, resumen, nivel: S.nivel, xpTotal: S.xpTotal, xpNivel: S.xpNivel,\n  hoyLista: pendientesHoy.map((q) => ({ t: q.titulo, z: zona(q.categoria).n, c: zona(q.categoria).c, h: q.hora || '', late: q.n < 0, boss: q.prio === 'alta', xp: q.xp })),\n  cumples: S.cumples.filter((q) => q.n <= 7).map((q) => ({ t: q.titulo.replace(/^cumple(años)?( de)?\\s*/i, ''), cuando: q.n === 0 ? '¡HOY!' : cuando(q.n) })),\n  semana: S.semana.map((s) => ({ d: DIAS[s.d.getDay()] + ' ' + s.d.getDate(), n: s.items.length })),\n  hayAlgo: S.qs.length > 0 } }];\n"
+   }
+  },
+  {
+   "id": "0b7af2e0-6c5a-451d-9ea3-6e54679caf1e",
+   "name": "Mensaje del Game Master",
+   "type": "@n8n/n8n-nodes-langchain.chainLlm",
+   "typeVersion": 1.9,
+   "position": [
+    800,
+    1720
+   ],
+   "parameters": {
+    "promptType": "define",
+    "text": "=Este es el estado de mi partida hoy:\n\n{{ $json.resumen }}",
+    "messages": {
+     "messageValues": [
+      {
+       "type": "SystemMessagePromptTemplate",
+       "message": "Eres el Game Master del sistema de misiones personal de Malu. Escribe el mensaje de buenos días de su briefing: 3 o 4 frases como máximo, en castellano de España, cercano, motivador y con humor suave (puedes hacer guiños a su insomnio, a la ansiedad de las listas o a que es de Murcia, solo uno y sin pasarte). Sin emojis, sin saludos largos, sin listas ni formato markdown.\nDi qué es lo más importante de hoy (el jefe final si lo hay), propone un orden realista si hay varias cosas, recuerda los cumpleaños de hoy o mañana si los hay y, si va atrasada, anímala sin regañar. Si no hay misiones, celébralo y propón descansar o adelantar algo del backlog.\nNo inventes tareas ni datos que no estén en el estado de la partida.\n"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "285642ca-cd12-4fd4-90f9-b0e5b5325752",
+   "name": "Cerebro del briefing",
+   "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+   "typeVersion": 1.6,
+   "position": [
+    780,
+    1920
+   ],
+   "parameters": {
+    "model": {
+     "__rl": true,
+     "mode": "list",
+     "value": "claude-sonnet-5",
+     "cachedResultName": "Claude Sonnet 5"
+    },
+    "options": {
+     "thinkingMode": "disabled",
+     "maxTokensToSample": 600
+    }
+   }
+  },
+  {
+   "id": "17e67e9a-c222-4485-8604-e5f03a8bb0f5",
+   "name": "Montar el email gamer",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1100,
+    1720
+   ],
+   "parameters": {
+    "mode": "runOnceForAllItems",
+    "language": "javaScript",
+    "jsCode": "// ===== EMAIL GAMER: monta el correo de cada mañana =====\nconst b = $('Preparar briefing').first().json;\nconst gm = String($json.text || '').trim();\nconst esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst HUD = 'https://TU-INSTANCIA.app.n8n.cloud/webhook/malu-quest-os', CHAT = 'https://TU-INSTANCIA.app.n8n.cloud/webhook/TU-CHAT-ID/chat';\nconst F = \"font-family:'Trebuchet MS',Arial,sans-serif;\";\nconst pct = Math.round(b.xpNivel / 300 * 100);\nconst filas = b.hoyLista.length ? b.hoyLista.map((q) => '<tr><td style=\"padding:10px 12px;border-bottom:1px solid #2c2352;' + F + '\"><span style=\"display:inline-block;padding:3px 8px;border-radius:6px;background:' + q.c + ';color:#140c26;font-size:11px;font-weight:bold\">' + esc(q.z) + '</span></td><td style=\"padding:10px 4px;border-bottom:1px solid #2c2352;color:#f4efff;font-size:15px;' + F + '\">' + (q.boss ? '☠ ' : '') + esc(q.t) + (q.h ? ' <span style=\"color:#a99cd6;font-size:12px\">· ' + esc(q.h) + '</span>' : '') + (q.late ? ' <span style=\"color:#ff8fc7;font-size:12px;font-weight:bold\">· atrasada</span>' : '') + '</td><td style=\"padding:10px 12px;border-bottom:1px solid #2c2352;color:#ffe08a;font-size:12px;font-weight:bold;text-align:right;' + F + '\">+' + q.xp + ' XP</td></tr>').join('') : '<tr><td colspan=\"3\" style=\"padding:14px;color:#a99cd6;' + F + '\">Hoy no hay misiones. Modo vacaciones desbloqueado ✦</td></tr>';\nconst cumples = b.cumples.length ? '<tr><td style=\"padding:18px 24px 0\"><p style=\"margin:0 0 8px;color:#ff9fb2;font-size:12px;letter-spacing:2px;font-weight:bold;' + F + '\">✿ RAID DE CUMPLES</p>' + b.cumples.map((c) => '<p style=\"margin:0 0 4px;color:#f4efff;font-size:14px;' + F + '\">' + esc(c.t) + ' <span style=\"color:#ff8fc7;font-weight:bold\">' + esc(c.cuando) + '</span></p>').join('') + '</td></tr>' : '';\nconst semana = '<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\"><tr>' + b.semana.map((s) => '<td style=\"text-align:center;padding:6px 2px;' + F + '\"><div style=\"color:#a99cd6;font-size:10px\">' + esc(s.d) + '</div><div style=\"margin-top:4px;color:' + (s.n ? '#7ff0c8' : '#4b3f7a') + ';font-size:16px;font-weight:bold\">' + (s.n || '·') + '</div></td>').join('') + '</tr></table>';\nconst html = '<!DOCTYPE html><html><body style=\"margin:0;padding:0;background:#0c0920\"><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background:#0c0920;padding:24px 10px\"><tr><td align=\"center\">' +\n  '<table role=\"presentation\" width=\"600\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;width:100%;background:#16112f;border:1px solid #3a2d6b;border-radius:18px;overflow:hidden\">' +\n  '<tr><td style=\"padding:22px 24px;background:linear-gradient(135deg,#ff8fc7,#b69cff 55%,#7ff0c8)\"><p style=\"margin:0;color:#140c26;font-size:11px;letter-spacing:3px;font-weight:bold;' + F + '\">MALU//QUEST OS · BRIEFING</p><p style=\"margin:6px 0 0;color:#140c26;font-size:24px;font-weight:bold;' + F + '\">' + esc(b.fecha.charAt(0).toUpperCase() + b.fecha.slice(1)) + '</p></td></tr>' +\n  '<tr><td style=\"padding:20px 24px 4px\"><p style=\"margin:0;color:#f4efff;font-size:16px;line-height:1.55;' + F + '\">' + esc(gm).replace(/\\n+/g, '<br>') + '</p></td></tr>' +\n  '<tr><td style=\"padding:16px 24px 0\"><p style=\"margin:0 0 6px;color:#a99cd6;font-size:12px;' + F + '\">NIVEL ' + b.nivel + ' · ' + b.xpNivel + '/300 XP</p><div style=\"height:12px;background:#2c2352;border-radius:99px;overflow:hidden\"><div style=\"height:12px;width:' + pct + '%;background:linear-gradient(90deg,#ff8fc7,#b69cff,#7ff0c8);border-radius:99px\"></div></div></td></tr>' +\n  '<tr><td style=\"padding:20px 24px 0\"><p style=\"margin:0 0 6px;color:#b69cff;font-size:12px;letter-spacing:2px;font-weight:bold;' + F + '\">▶ MISIONES DE HOY</p><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background:#1d1740;border-radius:12px\">' + filas + '</table></td></tr>' +\n  cumples +\n  '<tr><td style=\"padding:20px 24px 0\"><p style=\"margin:0 0 4px;color:#8fd3ff;font-size:12px;letter-spacing:2px;font-weight:bold;' + F + '\">◷ TU SEMANA</p>' + semana + '</td></tr>' +\n  '<tr><td style=\"padding:24px\" align=\"center\"><a href=\"' + HUD + '\" style=\"display:inline-block;padding:13px 20px;border-radius:12px;background:#ff8fc7;color:#140c26;text-decoration:none;font-weight:bold;font-size:14px;' + F + '\">ABRIR MI HUD</a> &nbsp; <a href=\"' + CHAT + '\" style=\"display:inline-block;padding:13px 20px;border-radius:12px;border:1px solid #7ff0c8;color:#7ff0c8;text-decoration:none;font-weight:bold;font-size:14px;' + F + '\">+ NUEVA MISIÓN</a></td></tr>' +\n  '</table><p style=\"color:#4b3f7a;font-size:11px;' + F + '\">Malu Quest OS · n8n + Claude</p></td></tr></table></body></html>';\nreturn [{ json: { html, asunto: '▶ ' + (b.hoyLista.length ? b.hoyLista.length + (b.hoyLista.length === 1 ? ' misión' : ' misiones') + ' para hoy' : 'Día libre') + ' · LVL ' + b.nivel + ' · Malu Quest OS' } }];\n"
+   }
+  },
+  {
+   "id": "588ac594-3f18-4013-a811-b84d7bb4b3f0",
+   "name": "Enviarme el briefing",
+   "type": "n8n-nodes-base.gmail",
+   "typeVersion": 2.2,
+   "position": [
+    1360,
+    1720
+   ],
+   "parameters": {
+    "resource": "message",
+    "operation": "send",
+    "sendTo": "tu-email@ejemplo.com",
+    "subject": "={{ $json.asunto }}",
+    "emailType": "html",
+    "message": "={{ $json.html }}",
+    "options": {
+     "appendAttribution": false,
+     "senderName": "Malu Quest OS"
+    }
+   },
+   "disabled": true
+  },
+  {
+   "id": "7257c53e-e80c-40e3-91c6-2560fc1c2214",
+   "name": "Nota · Portada",
+   "type": "n8n-nodes-base.stickyNote",
+   "typeVersion": 1,
+   "position": [
+    -760,
+    -420
+   ],
+   "parameters": {
+    "content": "# MALU//QUEST OS\n## Mi sistema operativo personal, en modo videojuego\n\nMis tareas de **casa, Élan, trabajo, contenido, estudio y vida personal**, mis **cumpleaños** y mi **calendario** convertidos en **misiones con XP y niveles**.\n\n**4 canales, 1 sola tabla (malu_quests):**\n▶ **Chat con IA**: le hablo como a una persona y crea, mueve, completa o borra misiones\n▶ **HUD**: mi panel gamer privado con lo de hoy, la semana, jefes finales y raid de cumpleaños\n▶ **Botón COMPLETAR**: un clic, misión hecha y XP sumada\n▶ **Briefing 8:00**: un correo cada mañana con mi día y un mensaje del Game Master\n\n*Designed & engineered by María Luisa Ros Bolea*",
+    "color": 3,
+    "width": 640,
+    "height": 400
+   }
+  },
+  {
+   "id": "3f11f742-b622-48d2-9c2d-721e1c5e8165",
+   "name": "Nota · Canal 1",
+   "type": "n8n-nodes-base.stickyNote",
+   "typeVersion": 1,
+   "position": [
+    -60,
+    -420
+   ],
+   "parameters": {
+    "content": "## Canal 1 · El chat del Game Master\n**Qué hace:** escribo \"mañana a las 10 reunión con Irene, prioridad alta\" y el **agente IA (Claude)** decide qué herramienta usar: guardar, ver, completar, reprogramar o borrar.\n\n**Por qué así:** la IA entiende lenguaje natural (fechas como \"el jueves\", categorías, prioridades), pero **la XP la calcula el código**, no la IA, para que nunca se invente puntos.\n\n**Memoria:** recuerda los últimos 10 mensajes, así puedo decir \"ponla a las 6\" sin repetir.",
+    "color": 6,
+    "width": 520,
+    "height": 340
+   }
+  },
+  {
+   "id": "555545bb-bcfc-43ec-aa48-a69944ee0367",
+   "name": "Nota · Canal 2",
+   "type": "n8n-nodes-base.stickyNote",
+   "typeVersion": 1,
+   "position": [
+    -760,
+    520
+   ],
+   "parameters": {
+    "content": "## Canal 2 · El HUD\n**Qué hace:** abro mi enlace privado y n8n lee la tabla, calcula nivel, XP, misiones de hoy, atrasadas, jefes finales (prioridad alta), cumpleaños de los próximos 60 días y la semana, y **devuelve una web gamer** al momento.\n\n**Por qué:** cero apps extra. Es una página que vive dentro de n8n y solo yo puedo abrir (pide mi sesión de n8n).",
+    "color": 5,
+    "width": 620,
+    "height": 300
+   }
+  },
+  {
+   "id": "46308cd7-4b5b-404d-9348-50755d6841ec",
+   "name": "Nota · Canal 3",
+   "type": "n8n-nodes-base.stickyNote",
+   "typeVersion": 1,
+   "position": [
+    -760,
+    1000
+   ],
+   "parameters": {
+    "content": "## Canal 3 · Completar misión\n**Qué hace:** recibe el clic del botón COMPLETAR del HUD **o** la orden del chat (el agente llama a este mismo flujo como herramienta). Busca la misión, el código decide la recompensa y guarda el progreso.\n\n**El truco:** las misiones que se repiten (diarias, semanales, mensuales, cumpleaños anuales) **no se cierran**: se marcan hechas solo para ese día y vuelven solas.\n\n**Por qué una sola lógica:** HUD y chat suman XP exactamente igual.",
+    "color": 4,
+    "width": 620,
+    "height": 320
+   }
+  },
+  {
+   "id": "98e437d2-416d-4af6-8c1e-50bfe9bbdb28",
+   "name": "Nota · Canal 4",
+   "type": "n8n-nodes-base.stickyNote",
+   "typeVersion": 1,
+   "position": [
+    -760,
+    1560
+   ],
+   "parameters": {
+    "content": "## Canal 4 · Briefing de las 8:00\n**Qué hace:** cada mañana (hora de Madrid) lee mis misiones, el código prepara el resumen y el **Game Master IA** escribe un mensaje corto y motivador. Me llega un **email gamer** con mis misiones, cumpleaños cercanos, la semana y botones al HUD y al chat.\n\n**Para qué me sirve:** empiezo el día sabiendo qué toca sin abrir nada.",
+    "color": 2,
+    "width": 620,
+    "height": 280
+   }
+  }
+ ],
+ "connections": {
+  "Hablar con el Game Master": {
+   "main": [
+    [
+     {
+      "node": "Game Master",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Cerebro del Game Master": {
+   "ai_languageModel": [
+    [
+     {
+      "node": "Game Master",
+      "type": "ai_languageModel",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Memoria de la partida": {
+   "ai_memory": [
+    [
+     {
+      "node": "Game Master",
+      "type": "ai_memory",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Guardar misión": {
+   "ai_tool": [
+    [
+     {
+      "node": "Game Master",
+      "type": "ai_tool",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Ver misiones": {
+   "ai_tool": [
+    [
+     {
+      "node": "Game Master",
+      "type": "ai_tool",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Completar misión": {
+   "ai_tool": [
+    [
+     {
+      "node": "Game Master",
+      "type": "ai_tool",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Reprogramar misión": {
+   "ai_tool": [
+    [
+     {
+      "node": "Game Master",
+      "type": "ai_tool",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Borrar misión": {
+   "ai_tool": [
+    [
+     {
+      "node": "Game Master",
+      "type": "ai_tool",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Abrir mi HUD": {
+   "main": [
+    [
+     {
+      "node": "Leer todas las misiones",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Leer todas las misiones": {
+   "main": [
+    [
+     {
+      "node": "Pintar el HUD gamer",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Pintar el HUD gamer": {
+   "main": [
+    [
+     {
+      "node": "Enseñar el HUD",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Botón COMPLETAR": {
+   "main": [
+    [
+     {
+      "node": "Buscar la misión",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Buscar la misión": {
+   "main": [
+    [
+     {
+      "node": "Calcular recompensa",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Orden del chat": {
+   "main": [
+    [
+     {
+      "node": "Buscar la misión",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Calcular recompensa": {
+   "main": [
+    [
+     {
+      "node": "Guardar progreso",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Guardar progreso": {
+   "main": [
+    [
+     {
+      "node": "¿Viene del HUD?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "¿Viene del HUD?": {
+   "main": [
+    [
+     {
+      "node": "Volver al HUD",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Respuesta para el chat",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Cada mañana a las 8:00": {
+   "main": [
+    [
+     {
+      "node": "Leer misiones del día",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Leer misiones del día": {
+   "main": [
+    [
+     {
+      "node": "Preparar briefing",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Preparar briefing": {
+   "main": [
+    [
+     {
+      "node": "Mensaje del Game Master",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Mensaje del Game Master": {
+   "main": [
+    [
+     {
+      "node": "Montar el email gamer",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Cerebro del briefing": {
+   "ai_languageModel": [
+    [
+     {
+      "node": "Mensaje del Game Master",
+      "type": "ai_languageModel",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Montar el email gamer": {
+   "main": [
+    [
+     {
+      "node": "Enviarme el briefing",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "settings": {
+  "timezone": "Europe/Madrid",
+  "executionTimeout": 300,
+  "saveManualExecutions": true,
+  "callerPolicy": "workflowsFromSameOwner",
+  "executionOrder": "v1"
+ },
+ "meta": {
+  "templateCredsSetupCompleted": false,
+  "instrucciones": "Crea una data table llamada malu_quests con las columnas: titulo, categoria, fecha, hora, repetir, prioridad, estado, hecha_el, notas (texto) y xp, xp_ganada (número). Conecta Anthropic y Gmail, cambia TU-INSTANCIA y tu email, y publica. Diseñado por María Luisa Ros Bolea."
+ },
+ "nodeGroups": [
+  {
+   "id": "bbd333dc-6b7e-4a89-a036-fd14cb552d97",
+   "name": "Canal 1 · El cerebro",
+   "nodeNames": [
+    "Game Master",
+    "Cerebro del Game Master",
+    "Memoria de la partida",
+    "Guardar misión",
+    "Ver misiones",
+    "Completar misión",
+    "Reprogramar misión",
+    "Borrar misión"
+   ],
+   "description": "Agente IA con memoria y 5 herramientas sobre la tabla malu_quests."
+  },
+  {
+   "id": "48acf865-253c-4594-8d43-6077eeb03472",
+   "name": "Canal 2 · El HUD",
+   "nodeNames": [
+    "Leer todas las misiones",
+    "Pintar el HUD gamer",
+    "Enseñar el HUD"
+   ],
+   "description": "Lee la tabla, calcula nivel y misiones y devuelve la web gamer."
+  },
+  {
+   "id": "177f5b81-ba8e-4313-8f83-748ad01bd2ce",
+   "name": "Canal 3 · La recompensa",
+   "nodeNames": [
+    "Buscar la misión",
+    "Calcular recompensa",
+    "Guardar progreso"
+   ],
+   "description": "Busca la misión, calcula la XP y guarda el progreso."
+  },
+  {
+   "id": "7c3cd430-9ee5-44d5-b808-58e3f90eeff7",
+   "name": "Canal 4 · El briefing",
+   "nodeNames": [
+    "Leer misiones del día",
+    "Preparar briefing",
+    "Mensaje del Game Master",
+    "Cerebro del briefing",
+    "Montar el email gamer",
+    "Enviarme el briefing"
+   ],
+   "description": "Resumen del día, mensaje del Game Master y email a las 8:00."
+  },
+  {
+   "id": "2d7093ea-4685-4ff8-8b70-dfb427528c8a",
+   "name": "Canal 3 · Respuesta",
+   "nodeNames": [
+    "¿Viene del HUD?",
+    "Volver al HUD",
+    "Respuesta para el chat"
+   ],
+   "description": "Si el clic vino del HUD, vuelve al panel con el aviso de XP; si vino del chat, devuelve el mensaje al Game Master."
+  }
+ ]
+}

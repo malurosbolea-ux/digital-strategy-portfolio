@@ -1,0 +1,221 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Malu Quest OS · demo</title><meta name="robots" content="noindex"></head><body><script>
+function demoRows(){var T=new Date().toLocaleDateString('en-CA',{timeZone:'Europe/Madrid'});function d(n){var y=new Date(T+'T00:00:00');y.setDate(y.getDate()+n);return y.getFullYear()+'-'+String(y.getMonth()+1).padStart(2,'0')+'-'+String(y.getDate()).padStart(2,'0')}
+var id=0;function R(o){return Object.assign({id:++id,estado:'pendiente',repetir:'no',prioridad:'media',hora:'',notas:'',hecha_el:'',xp_ganada:0},o)}
+return [R({titulo:'Subir reel de Élan sobre comunicación en pareja',categoria:'elan',fecha:d(0),hora:'18:00',prioridad:'alta',xp:50}),
+R({titulo:'Poner la lavadora',categoria:'casa',fecha:d(0),prioridad:'baja',xp:15}),
+R({titulo:'Inglés 20 minutos',categoria:'estudio',fecha:d(-10),repetir:'diaria',xp:30,hecha_el:d(0),xp_ganada:120}),
+R({titulo:'Responder comentarios de TikTok',categoria:'contenido',fecha:d(-1),xp:30}),
+R({titulo:'Entrega del informe mensual',categoria:'trabajo',fecha:d(2),hora:'10:00',prioridad:'alta',xp:50}),
+R({titulo:'Reunión de equipo',categoria:'trabajo',fecha:d(1),hora:'09:30',repetir:'semanal',xp:30,xp_ganada:90}),
+R({titulo:'Calendario de contenidos Élan',categoria:'elan',fecha:d(4),xp:30,xp_ganada:60}),
+R({titulo:'Grabar TikTok sobre vídeo con IA',categoria:'contenido',fecha:d(3),xp:30}),
+R({titulo:'Pagar el gimnasio',categoria:'personal',fecha:d(5),repetir:'mensual',prioridad:'baja',xp:15,xp_ganada:45}),
+R({titulo:'Cumple de Lucía',categoria:'cumple',fecha:d(1),repetir:'anual',xp:15}),
+R({titulo:'Cumple de mamá',categoria:'cumple',fecha:d(12),repetir:'anual',xp:15}),
+R({titulo:'Curso de IA de este mes',categoria:'estudio',fecha:'',xp:30}),
+R({titulo:'Ordenar el armario',categoria:'casa',fecha:'',prioridad:'baja',xp:15}),
+R({titulo:'Limpiar la cocina',categoria:'casa',fecha:d(0),estado:'hecha',hecha_el:d(0),xp:15,xp_ganada:15}),
+R({titulo:'Auditoría SEO de un cliente',categoria:'trabajo',fecha:d(-3),estado:'hecha',hecha_el:d(-3),prioridad:'alta',xp:50,xp_ganada:50})]}
+(function(){
+var $=function(){return{first:function(){return{json:{webhookUrl:'#',query:{}}}}}};
+var $input={all:function(){return demoRows().map(function(j){return{json:j}})}};
+var out=(function(){
+// ===== MOTOR DEL JUEGO (compartido por el HUD y el briefing) =====
+const TZ = 'Europe/Madrid';
+const hoyStr = new Date().toLocaleDateString('en-CA', { timeZone: TZ });
+const hoy = new Date(hoyStr + 'T00:00:00');
+const iso = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const parse = (s) => { const m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; };
+const dias = (a, b) => Math.round((b - a) / 864e5);
+const add = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const DIAS = ['DOM', 'LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB'];
+const DIAS_LARGO = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const ZONAS = {
+  casa:      { n: 'Casa',      i: '⌂', c: '#7ff0c8' },
+  elan:      { n: 'Élan',      i: '♥', c: '#ff8fc7' },
+  trabajo:   { n: 'Trabajo',   i: '◆', c: '#8fd3ff' },
+  contenido: { n: 'Contenido', i: '▶', c: '#ffb38a' },
+  estudio:   { n: 'Estudio',   i: '✦', c: '#ffe08a' },
+  personal:  { n: 'Personal',  i: '★', c: '#b69cff' },
+  cumple:    { n: 'Cumples',   i: '✿', c: '#ff9fb2' },
+};
+const zona = (z) => ZONAS[String(z || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')] || ZONAS.personal;
+const zonaKey = (z) => { const k = String(z || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); return ZONAS[k] ? k : 'personal'; };
+const XP_POR = { alta: 50, media: 30, baja: 15 };
+
+// Calcula la próxima vez que toca cada misión y si ya está hecha
+function ocurrencia(r) {
+  const rep = String(r.repetir || 'no').toLowerCase();
+  const f = parse(r.fecha);
+  let due = f, hecha = String(r.estado || '') === 'hecha';
+  if (rep === 'diaria') { due = hoy; hecha = r.hecha_el === hoyStr; }
+  else if (rep === 'semanal' && f) { due = add(hoy, (f.getDay() - hoy.getDay() + 7) % 7); hecha = r.hecha_el === iso(due); }
+  else if (rep === 'mensual' && f) {
+    const ult = (y, m) => new Date(y, m + 1, 0).getDate();
+    due = new Date(hoy.getFullYear(), hoy.getMonth(), Math.min(f.getDate(), ult(hoy.getFullYear(), hoy.getMonth())));
+    if (due < hoy) { const y = hoy.getMonth() === 11 ? hoy.getFullYear() + 1 : hoy.getFullYear(), m = (hoy.getMonth() + 1) % 12; due = new Date(y, m, Math.min(f.getDate(), ult(y, m))); }
+    hecha = r.hecha_el === iso(due);
+  } else if (rep === 'anual' && f) {
+    due = new Date(hoy.getFullYear(), f.getMonth(), f.getDate()); if (due < hoy) due = new Date(hoy.getFullYear() + 1, f.getMonth(), f.getDate());
+    hecha = r.hecha_el === iso(due);
+  }
+  const n = due ? dias(hoy, due) : null;
+  const prio = String(r.prioridad || 'media').toLowerCase();
+  return { ...r, zonaKey: zonaKey(r.categoria), rep, due, n, hecha, prio, xp: Number(r.xp) || XP_POR[prio] || 30 };
+}
+
+function estado(rows) {
+  const qs = rows.filter((r) => r && r.id != null && r.titulo).map(ocurrencia);
+  const xpTotal = qs.reduce((s, q) => s + (Number(q.xp_ganada) || 0), 0);
+  const nivel = Math.floor(xpTotal / 300) + 1, xpNivel = xpTotal % 300;
+  const deHoy = qs.filter((q) => q.zonaKey !== 'cumple' && q.n !== null && q.n <= 0 && (!q.hecha || q.rep !== 'no' && q.n === 0 || q.hecha_el === hoyStr))
+    .filter((q) => !(q.hecha && q.hecha_el !== hoyStr))
+    .sort((a, b) => (a.hecha - b.hecha) || (a.n - b.n) || String(a.hora || '99').localeCompare(String(b.hora || '99')));
+  const atrasadas = deHoy.filter((q) => q.n < 0 && !q.hecha);
+  const hechasHoy = qs.filter((q) => q.hecha_el === hoyStr).length;
+  const semana = [...Array(7)].map((_, i) => { const d = add(hoy, i + 1); return { d, items: qs.filter((q) => q.due && q.n === i + 1 && !q.hecha && !(q.rep === 'diaria')) }; });
+  const cumples = qs.filter((q) => q.zonaKey === 'cumple' && q.n !== null && q.n >= 0 && q.n <= 60).sort((a, b) => a.n - b.n);
+  const backlog = qs.filter((q) => !q.due && !q.hecha && q.zonaKey !== 'cumple');
+  const jefes = qs.filter((q) => q.prio === 'alta' && !q.hecha && q.zonaKey !== 'cumple' && (q.n === null || q.n <= 7));
+  const porZona = Object.keys(ZONAS).filter((k) => k !== 'cumple').map((k) => {
+    const lista = qs.filter((q) => q.zonaKey === k && !q.hecha && q.rep !== 'diaria');
+    return { k, ...ZONAS[k], pendientes: lista.length, proxima: lista.filter((q) => q.n !== null).sort((a, b) => a.n - b.n)[0] || lista[0] };
+  });
+  return { qs, xpTotal, nivel, xpNivel, deHoy, atrasadas, hechasHoy, semana, cumples, backlog, jefes, porZona };
+}
+const cuando = (n) => n === null ? 'sin fecha' : n < 0 ? 'hace ' + -n + (n === -1 ? ' día' : ' días') : n === 0 ? 'hoy' : n === 1 ? 'mañana' : 'en ' + n + ' días';
+const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+// ===== HUD GAMER: pinta tu panel de misiones =====
+const CHAT_URL = '#nueva';
+const wh = (() => { try { return $('Abrir mi HUD').first().json; } catch (e) { return {}; } })();
+const HUD_URL = String(wh.webhookUrl || 'https://sweetsurge.app.n8n.cloud/webhook/malu-quest-os').split('?')[0];
+const DONE_URL = HUD_URL.replace(/malu-quest-os$/, 'malu-quest-os-done');
+const rows = $input.all().map((i) => i.json);
+const S = estado(rows);
+const ahora = new Date().toLocaleTimeString('es-ES', { timeZone: TZ, hour: '2-digit', minute: '2-digit' });
+const flash = (wh.query && wh.query.ok) ? '+' + Number(wh.query.xp || 0) + ' XP · misión completada' : '';
+
+const chip = (q) => { const z = zona(q.categoria); return '<span class="chip" style="--z:' + z.c + '">' + z.i + ' ' + esc(z.n) + '</span>'; };
+const boton = (q) => q.hecha ? '<span class="ok">✓ HECHA</span>' : '<a class="go" href="' + esc(DONE_URL + '?id=' + q.id) + '">COMPLETAR <b>+' + q.xp + '</b></a>';
+const fila = (q) => '<li class="q' + (q.hecha ? ' done' : '') + (q.prio === 'alta' ? ' boss' : '') + '">' + chip(q) +
+  '<div class="qt"><b>' + esc(q.titulo) + '</b><small>' + (q.hora ? esc(q.hora) + ' · ' : '') + (q.n < 0 ? '<em class="late">atrasada ' + cuando(q.n) + '</em>' : (q.rep !== 'no' ? 'cada ' + ({ diaria: 'día', semanal: 'semana', mensual: 'mes', anual: 'año' }[q.rep] || '') : cuando(q.n))) + (q.notas ? ' · ' + esc(q.notas) : '') + '</small></div>' + boton(q) + '</li>';
+
+const hoyHTML = S.deHoy.length ? S.deHoy.map(fila).join('') : '<li class="empty">Sin misiones para hoy. Modo vacaciones desbloqueado ✦</li>';
+const semanaHTML = S.semana.map((s) => '<div class="day' + (s.d.getDay() === 0 || s.d.getDay() === 6 ? ' wk' : '') + '"><span>' + DIAS[s.d.getDay()] + '</span><b>' + s.d.getDate() + '</b>' +
+  (s.items.length ? s.items.slice(0, 4).map((q) => '<i style="--z:' + zona(q.categoria).c + '" title="' + esc(q.titulo) + '">' + esc(q.titulo) + '</i>').join('') + (s.items.length > 4 ? '<em>+' + (s.items.length - 4) + '</em>' : '') : '<em>libre</em>') + '</div>').join('');
+const zonasHTML = S.porZona.map((z) => '<div class="zone" style="--z:' + z.c + '"><div class="zh"><span>' + z.i + '</span><b>' + z.n + '</b><em>' + z.pendientes + '</em></div><p>' + (z.proxima ? esc(z.proxima.titulo) + '<small>' + cuando(z.proxima.n) + '</small>' : '<small>zona despejada</small>') + '</p></div>').join('');
+const cumplesHTML = S.cumples.length ? S.cumples.slice(0, 6).map((q) => '<li><b>' + esc(q.titulo.replace(/^cumple(años)?( de)?\s*/i, '')) + '</b><span>' + q.due.getDate() + ' ' + MESES[q.due.getMonth()].slice(0, 3) + '</span><em>' + (q.n === 0 ? '¡HOY!' : cuando(q.n)) + '</em></li>').join('') : '<li class="empty">Ningún cumple en 60 días</li>';
+const jefesHTML = S.jefes.length ? S.jefes.slice(0, 4).map((q) => '<li><b>' + esc(q.titulo) + '</b><span>' + cuando(q.n) + '</span><em>+' + q.xp + ' XP</em></li>').join('') : '<li class="empty">Ningún jefe a la vista</li>';
+const backlogHTML = S.backlog.length ? S.backlog.slice(0, 8).map(fila).join('') : '<li class="empty">Backlog vacío</li>';
+const pct = Math.round(S.xpNivel / 300 * 100);
+const fechaTop = DIAS_LARGO[hoy.getDay()] + ' ' + hoy.getDate() + ' ' + MESES[hoy.getMonth()];
+
+const css = `
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Chakra+Petch:wght@400;500;600;700&display=swap');
+:root{--bg:#0c0920;--panel:rgba(26,20,58,.72);--line:rgba(182,156,255,.22);--ink:#f4efff;--soft:#a99cd6;--pink:#ff8fc7;--lila:#b69cff;--mint:#7ff0c8;--sky:#8fd3ff;--butter:#ffe08a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Chakra Petch',system-ui,sans-serif;color:var(--ink);background:radial-gradient(1200px 600px at 10% -10%,#3a1d5c 0,transparent 60%),radial-gradient(900px 500px at 110% 10%,#123a55 0,transparent 55%),var(--bg);min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:50;background:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 3px);mix-blend-mode:overlay}
+.grid{position:fixed;left:-50%;right:-50%;bottom:-30vh;height:70vh;z-index:0;background-image:linear-gradient(rgba(255,143,199,.25) 1px,transparent 1px),linear-gradient(90deg,rgba(182,156,255,.25) 1px,transparent 1px);background-size:60px 60px;transform:perspective(500px) rotateX(62deg);animation:run 3s linear infinite;mask-image:linear-gradient(transparent,#000 40%)}
+@keyframes run{to{background-position:0 60px}}
+.wrap{position:relative;z-index:2;max-width:1240px;margin:0 auto;padding:22px 20px 60px}
+.px{font-family:'Press Start 2P',monospace;letter-spacing:.04em}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.logo{font-size:15px;line-height:1.4;background:linear-gradient(90deg,var(--pink),var(--lila),var(--mint));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 12px rgba(255,143,199,.45))}
+.logo small{display:block;font-size:8px;color:var(--soft);-webkit-text-fill-color:var(--soft);margin-top:6px}
+.clock{display:flex;gap:10px;align-items:center;font-size:13px;color:var(--soft);text-transform:uppercase;letter-spacing:.14em}
+.clock b{font-family:'Press Start 2P';font-size:12px;color:var(--mint);text-shadow:0 0 10px var(--mint)}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 16px;border-radius:12px;background:linear-gradient(135deg,var(--pink),var(--lila));color:#1a0f2e;font-weight:700;text-decoration:none;box-shadow:0 0 0 1px rgba(255,255,255,.3) inset,0 8px 24px -8px var(--pink);transition:transform .2s}
+.btn:hover{transform:translateY(-2px)}
+.panel{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px;backdrop-filter:blur(14px);box-shadow:0 0 0 1px rgba(255,255,255,.03) inset,0 20px 50px -30px #000}
+.panel::after{content:'';position:absolute;inset:-1px;border-radius:20px;padding:1px;background:linear-gradient(135deg,rgba(255,143,199,.6),transparent 35%,transparent 65%,rgba(127,240,200,.5));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.ph{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.ph h2{font-family:'Press Start 2P';font-size:10px;letter-spacing:.12em;color:var(--lila)}
+.ph span{font-size:12px;color:var(--soft);letter-spacing:.1em;text-transform:uppercase}
+.hero{display:grid;grid-template-columns:1.1fr 1fr;gap:18px;margin-bottom:18px}
+.player{display:flex;gap:18px;align-items:center}
+.avatar{flex:none;width:92px;height:92px;border-radius:22px;display:grid;place-items:center;font-size:44px;background:radial-gradient(circle at 30% 30%,#ffd1ea,#b69cff 70%);box-shadow:0 0 30px -4px var(--pink),inset 0 -6px 0 rgba(0,0,0,.15);animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-5px)}}
+.pinfo h1{font-family:'Press Start 2P';font-size:18px;margin-bottom:10px}
+.pinfo h1 em{font-style:normal;color:var(--butter);font-size:11px;margin-left:8px;vertical-align:middle}
+.xp{height:16px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;border:1px solid var(--line);margin:8px 0 6px;width:min(340px,100%)}
+.xp i{display:block;height:100%;width:var(--w);border-radius:99px;background:linear-gradient(90deg,var(--pink),var(--lila),var(--mint));background-size:200% 100%;animation:shine 2.4s linear infinite;box-shadow:0 0 14px var(--pink)}
+@keyframes shine{to{background-position:200% 0}}
+.pinfo small{color:var(--soft);font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stat{padding:14px 12px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid var(--line);text-align:center}
+.stat b{display:block;font-family:'Press Start 2P';font-size:18px;color:var(--c,var(--mint));text-shadow:0 0 12px var(--c,var(--mint));margin-bottom:8px}
+.stat span{font-size:11px;color:var(--soft);letter-spacing:.12em;text-transform:uppercase}
+.main{display:grid;grid-template-columns:1.45fr 1fr;gap:18px;margin-bottom:18px}
+ul{list-style:none}
+.q{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06);margin-bottom:8px;transition:transform .2s,border-color .2s}
+.q:hover{transform:translateX(4px);border-color:var(--line)}
+.q.boss{border-color:rgba(255,143,199,.45);box-shadow:0 0 18px -8px var(--pink)}
+.q.done{opacity:.5}.q.done b{text-decoration:line-through}
+.chip{flex:none;font-size:11px;font-weight:700;padding:5px 9px;border-radius:8px;color:#140c26;background:var(--z);box-shadow:0 0 12px -3px var(--z);white-space:nowrap}
+.qt{flex:1;min-width:0}.qt b{display:block;font-size:15px;font-weight:600;overflow-wrap:anywhere}.qt small{font-size:12.5px;color:var(--soft)}
+.late{color:var(--pink);font-style:normal;font-weight:700}
+.go{flex:none;font-size:11px;font-weight:700;letter-spacing:.08em;text-decoration:none;color:var(--mint);border:1px solid rgba(127,240,200,.45);padding:8px 10px;border-radius:10px;transition:background .2s,color .2s}
+.go b{color:var(--butter)}
+.go:hover{background:var(--mint);color:#0c0920}.go:hover b{color:#0c0920}
+.ok{flex:none;font-size:11px;font-weight:700;color:var(--mint)}
+.empty{color:var(--soft);font-size:14px;padding:10px 4px}
+.side{display:flex;flex-direction:column;gap:18px}
+.mini li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed rgba(255,255,255,.08)}
+.mini li:last-child{border:0}
+.mini b{flex:1;font-weight:600;font-size:14.5px}.mini span{font-size:12px;color:var(--soft)}.mini em{font-style:normal;font-size:11px;font-weight:700;color:var(--butter);min-width:64px;text-align:right}
+.raid em{color:var(--pink)}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:10px}
+.day{min-height:130px;padding:10px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06);display:flex;flex-direction:column;gap:6px;min-width:0}
+.day.wk{background:rgba(182,156,255,.07)}
+.day span{font-size:10px;letter-spacing:.16em;color:var(--soft)}.day b{font-family:'Press Start 2P';font-size:13px;margin-bottom:2px}
+.day i{font-style:normal;font-size:11.5px;padding:4px 6px;border-radius:6px;background:rgba(255,255,255,.06);border-left:3px solid var(--z);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.day em{font-style:normal;font-size:11px;color:var(--soft)}
+.zones{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:18px}
+.zone{padding:12px;border-radius:14px;background:linear-gradient(160deg,color-mix(in srgb,var(--z) 18%,transparent),rgba(255,255,255,.02));border:1px solid color-mix(in srgb,var(--z) 40%,transparent)}
+.zh{display:flex;align-items:center;gap:8px;margin-bottom:8px}.zh span{color:var(--z);font-size:16px;text-shadow:0 0 10px var(--z)}.zh b{flex:1;font-size:13px;letter-spacing:.06em}.zh em{font-style:normal;font-family:'Press Start 2P';font-size:11px;color:var(--z)}
+.zone p{font-size:12.5px;line-height:1.35}.zone small{display:block;color:var(--soft);font-size:11px;margin-top:3px}
+.toast{position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:60;font-family:'Press Start 2P';font-size:11px;padding:14px 18px;border-radius:12px;background:#0c0920;border:1px solid var(--mint);color:var(--mint);box-shadow:0 0 30px -4px var(--mint);animation:pop 3.2s ease forwards}
+@keyframes pop{0%{opacity:0;transform:translate(-50%,-12px)}10%,80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
+.foot{text-align:center;color:var(--soft);font-size:11px;letter-spacing:.14em;margin-top:26px}
+@media(max-width:980px){.hero,.main{grid-template-columns:1fr}.zones{grid-template-columns:repeat(3,1fr)}.week{grid-template-columns:repeat(7,minmax(84px,1fr));overflow-x:auto}}
+@media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}.zones{grid-template-columns:repeat(2,1fr)}.player{flex-direction:column;align-items:flex-start}.q{flex-wrap:wrap;row-gap:8px}.q .chip{order:1}.q .qt{order:2;flex:1 1 100%}.q .go,.q .ok{order:3;margin-left:auto}.pinfo h1{font-size:15px}.wrap{padding:16px 12px 48px}}
+`;
+
+const html = '<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Malu Quest OS · LVL ' + S.nivel + '</title><style>' + css + '</style></head><body><div class="grid"></div>' +
+  (flash ? '<div class="toast">' + esc(flash) + '</div>' : '') +
+  '<div class="wrap">' +
+  '<header class="top"><div class="logo px">MALU//QUEST OS<small>sistema personal de misiones</small></div><div class="clock">' + esc(fechaTop) + ' <b>' + ahora + '</b></div><a class="btn" href="' + esc(CHAT_URL) + '" target="_blank" rel="noopener">+ NUEVA MISIÓN</a></header>' +
+  '<section class="hero"><div class="panel player"><div class="avatar">♛</div><div class="pinfo"><h1>MALU <em>LVL ' + S.nivel + '</em></h1><div class="xp"><i style="--w:' + pct + '%"></i></div><small>' + S.xpNivel + ' / 300 XP para el nivel ' + (S.nivel + 1) + ' · ' + S.xpTotal + ' XP en total</small></div></div>' +
+  '<div class="panel stats"><div class="stat" style="--c:var(--pink)"><b>' + S.deHoy.filter((q) => !q.hecha).length + '</b><span>para hoy</span></div><div class="stat" style="--c:var(--mint)"><b>' + S.hechasHoy + '</b><span>hechas hoy</span></div><div class="stat" style="--c:var(--butter)"><b>' + S.jefes.length + '</b><span>jefes</span></div><div class="stat" style="--c:var(--sky)"><b>' + S.atrasadas.length + '</b><span>atrasadas</span></div></div></section>' +
+  '<section class="main"><div class="panel"><div class="ph"><h2>▶ MISIONES DE HOY</h2><span>' + S.deHoy.length + ' activas</span></div><ul>' + hoyHTML + '</ul></div>' +
+  '<div class="side"><div class="panel"><div class="ph"><h2>☠ JEFES FINALES</h2><span>prioridad alta</span></div><ul class="mini">' + jefesHTML + '</ul></div>' +
+  '<div class="panel raid"><div class="ph"><h2>✿ RAID DE CUMPLES</h2><span>60 días</span></div><ul class="mini">' + cumplesHTML + '</ul></div></div></section>' +
+  '<section class="panel"><div class="ph"><h2>◷ PRÓXIMOS 7 DÍAS</h2><span>tu semana</span></div><div class="week">' + semanaHTML + '</div><div class="zones">' + zonasHTML + '</div></section>' +
+  '<section class="panel" style="margin-top:18px"><div class="ph"><h2>⚑ BACKLOG SIN FECHA</h2><span>cuando puedas</span></div><ul>' + backlogHTML + '</ul></section>' +
+  '<p class="foot">MALU QUEST OS · n8n + Claude · designed &amp; engineered by María Luisa Ros Bolea</p>' +
+  '</div></body></html>';
+
+return [{ json: { html } }];
+
+})();
+var html=out[0].json.html;
+var banner='<div class="demo">DEMO · datos inventados · mi panel real es privado y vive en n8n</div>';
+var css='<style>.demo{position:relative;z-index:3;text-align:center;font:600 12px "Chakra Petch",system-ui;letter-spacing:.12em;text-transform:uppercase;color:#140c26;background:linear-gradient(90deg,#ff8fc7,#b69cff,#7ff0c8);padding:8px 10px}.xp i{transition:width .8s cubic-bezier(.2,.8,.2,1)}</style>';
+html=html.replace('<body>','<body>'+banner).replace('</head>',css+'</head>').replace('target="_blank" rel="noopener"','');
+var doc=new DOMParser().parseFromString(html,"text/html");document.title=doc.title;document.head.innerHTML=doc.head.innerHTML;document.body.innerHTML=doc.body.innerHTML;
+(function(){
+var xpTotal=0; var lvl=document.querySelector('.pinfo h1 em'); var bar=document.querySelector('.xp i'); var small=document.querySelector('.pinfo small');
+var m=small.textContent.match(/(\d+) XP en total/); xpTotal=m?+m[1]:0;
+function toast(t){var d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(function(){d.remove()},3300)}
+function paint(){var lv=Math.floor(xpTotal/300)+1,x=xpTotal%300;lvl.textContent='LVL '+lv;bar.style.setProperty('--w',Math.round(x/3)+'%');small.textContent=x+' / 300 XP para el nivel '+(lv+1)+' · '+xpTotal+' XP en total'}
+document.addEventListener('click',function(e){var a=e.target.closest('a');if(!a)return;var h=a.getAttribute('href')||'';
+ if(a.classList.contains('go')){e.preventDefault();var xp=+(a.querySelector('b').textContent.replace(/\D/g,''))||0;var li=a.closest('li');li.classList.add('done');var s=document.createElement('span');s.className='ok';s.textContent='✓ HECHA';a.replaceWith(s);var before=Math.floor(xpTotal/300);xpTotal+=xp;paint();
+   var st=document.querySelectorAll('.stat b');st[0].textContent=Math.max(0,+st[0].textContent-(li.closest('.main')?1:0));st[1].textContent=+st[1].textContent+1;
+   toast(Math.floor(xpTotal/300)>before?'LEVEL UP! · LVL '+(Math.floor(xpTotal/300)+1):'+'+xp+' XP · misión completada');}
+ else if(h==='#nueva'){e.preventDefault();toast('En la versión real se abre el chat del Game Master');}
+});})();
+})();
+</script></body></html>
