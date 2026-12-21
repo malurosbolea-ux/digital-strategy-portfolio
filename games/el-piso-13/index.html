@@ -1,0 +1,91 @@
+<!doctype html><html lang="es"><meta charset=utf-8><meta name="viewport" content="width=device-width, initial-scale=1"><title>El piso 13 · MRB Interactive</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#f6edda;background:#091918;font:15px system-ui;--gold:#edc487;--line:#c99e5d50;min-height:100svh;background-image:radial-gradient(ellipse at 68% 46%,#28534b7a,transparent 58%),repeating-linear-gradient(45deg,transparent 0 27px,#f6da9910 28px,transparent 29px),repeating-linear-gradient(-45deg,transparent 0 27px,#f6da990b 28px,transparent 29px)}
+main{width:min(92%,1250px);margin:auto}header,nav,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}header{padding:24px 0;border-bottom:1px solid var(--line)}small,label,.brand{font:600 11px/1.5 monospace;letter-spacing:2px;text-transform:uppercase;color:var(--gold)}.brand{letter-spacing:3px}.brand b{font:24px Georgia;letter-spacing:-1px;margin-right:15px}button{background:#0b211f;color:inherit;border:1px solid var(--line);font:inherit;padding:12px 17px;border-radius:4px;cursor:pointer;touch-action:manipulation}button:hover{border-color:var(--gold);color:var(--gold)}button:focus-visible{outline:2px solid white;outline-offset:3px}button:disabled{opacity:.42;cursor:default}header button{font-size:13px}article{display:grid;grid-template-columns:37% 1fr;align-items:center;gap:6%;padding:5vh 0}section{padding-left:4%}h1,h2,h3{font:normal 48px Georgia;margin:0}h1{font-size:clamp(70px,8.5vw,120px);letter-spacing:-.07em;line-height:.96;margin:18px 0 24px}h1 i{color:var(--gold);font-style:normal}p{line-height:1.55;color:#d4d7ca;margin:10px 0}h2{font-size:31px;letter-spacing:-1px;margin-top:8px}#legend{display:flex;gap:7px;margin:22px 0}#legend span{width:37px;height:5px;background:#44605a}#legend .on{background:#ffcf79;box-shadow:0 0 10px #ffc26170}.panel{margin-top:24px;padding-top:22px;border-top:1px solid var(--line)}.stats{margin:20px 0 24px;display:flex;gap:32px}.stats b{font:28px Georgia;display:block;margin-top:6px}#actions{justify-content:start;flex-wrap:wrap;gap:7px}#actions button{padding:12px 14px;font-size:14px}.gold{color:#16150f;background:linear-gradient(125deg,#ffe2a6,#d4a465);border-color:#f8cc8c;font-weight:600}.gold:hover{filter:brightness(1.12);color:black}
+figure{margin:auto;width:min(100%,74vh);position:relative;padding:14px;border:1px solid #b58b51;background:#0a1414;outline:1px solid #bc99639c;outline-offset:5px;box-shadow:0 20px 65px #0009,inset 0 0 18px #9565294d}figure:before,figure:after{content:'◆';position:absolute;top:-11px;color:#edc487;left:-7px}figure:after{top:auto;bottom:-10px;left:auto;right:-7px}#board{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;position:relative}#board button{position:relative;aspect-ratio:1;padding:0;border-radius:1px;isolation:isolate;border:1px solid #806c48;background:#120d09}#board button:before{content:'';position:absolute;inset:0;z-index:-1;background:url(rooms.webp) var(--x) var(--y)/305% 305%;filter:brightness(.79);box-shadow:inset 0 0 26px #0008}#board button:hover:before,#board .live:before{filter:brightness(1.08)}#board .live{border-color:#ffcf7e;box-shadow:0 0 12px #ecb86655}#board .sel{outline:3px solid #a7fff5;outline-offset:0;transform:scale(.94);transition:.2s}#board .hint{outline:3px dashed #9dffdc;outline-offset:-5px}.door{position:absolute;height:6px;width:25%;background:#ffe5b6;box-shadow:0 0 0 2px #4e391e,0 0 11px #ffd68f;left:37.5%;top:-2px;z-index:3}.d2{top:auto;bottom:-2px}.d1,.d3{width:6px;height:25%;top:37.5%;left:auto;right:-2px}.d3{left:-2px;right:auto}.live .door{background:#ffbd45}.in{position:absolute;top:50%;left:-24px;transform:translate(-50%,-50%);border-radius:50%;background:#f1c47f;color:#151c13;width:38px;line-height:38px;font-size:24px;box-shadow:0 0 20px #f7aa4890}.lock{position:absolute;bottom:7%;right:7%;padding:4px 8px;font:12px monospace;background:#0c1817dd;color:#ffda90;border:1px solid #dbb26e}svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}polyline{stroke:#ffcf6e;fill:none;stroke-width:3;stroke-linejoin:round;stroke-dasharray:6 6;animation:walk 1s linear infinite;filter:drop-shadow(0 1px 3px #110c07)}@keyframes walk{to{stroke-dashoffset:-24}}#msg{min-height:46px;color:#f8dca9;font-size:14px}footer{border-top:1px solid var(--line);padding:17px 0}footer small{font-size:10px}dialog{border:1px solid #ab8a54;background:#0b211f;color:inherit;padding:30px;width:min(460px,92vw);box-shadow:0 30px 100px #0009}dialog::backdrop{background:#05100fbb;backdrop-filter:blur(4px)}dialog button{margin-top:16px;width:100%}dialog h2{margin-bottom:16px}dialog nav{gap:7px}dialog nav button{padding:12px 4px}#next{width:100%;margin-top:12px}#next[hidden]{display:none}
+@media(max-width:850px){article{display:flex;flex-direction:column;gap:19px;padding:20px 0}section{display:contents}h1{font-size:53px;margin:0}.panel{margin:0;padding:0;border:0;text-align:center}.panel h2{font-size:24px;margin-top:2px}.panel p{font-size:14px;margin:6px auto;max-width:480px}figure{width:min(83vw,48vh);padding:8px;margin:7px auto;order:3}#board{gap:5px}.stats{order:4;margin:0;gap:20px}.stats b{display:inline;font-size:19px;margin-left:6px}#actions{order:6;justify-content:center}#next{order:7}#msg{order:5;min-height:0;margin:0;text-align:center}#legend,.tag,footer{display:none}.brand{font-size:0}.brand b{font-size:21px;margin:0}header{padding:14px 0}header button{padding:9px;font-size:12px}header nav{gap:6px}.door{height:4px}.d1,.d3{height:25%;width:4px}.in{left:-14px;font-size:16px;width:26px;line-height:26px}.lock{font-size:10px;padding:3px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<main><header><div class="brand"><b>MRB</b> Interactive</div><nav><button id="floors">Plantas</button><button id="sound">♫ Sonido</button><button id="help">Cómo jugar</button></nav></header>
+<article><section><small class="tag">◆ &nbsp; Hotel Arcadia &nbsp; · &nbsp; 1931</small><h1>El piso <i>13</i></h1><div id="legend"></div>
+<div class="panel"><small id="floor"></small><h2 id="name"></h2><p id="task"></p></div>
+<div class="stats"><div><label>Salas</label><b id="count"></b></div><div><label>Movimientos</label><b id="moves"></b></div></div>
+<nav id="actions"><button id="undo">↶ Deshacer</button><button id="reset">Reiniciar</button><button id="hint" class="gold">✧ Pista</button></nav><p id="msg" aria-live="polite"></p><button id="next" class="gold" hidden></button></section>
+<figure><div id="board"></div></figure></article>
+<footer><small>↦ Entrada &nbsp; · &nbsp; ◇ Ascensor fijo</small><small>Archivo de arquitectura imposible &nbsp; / &nbsp; 013</small></footer></main>
+<dialog></dialog>
+<script>
+const $=q=>document.querySelector(q),D=$('dialog'),B=$('#board')
+const rooms=['Ascensor','Recepción','Invernadero','Biblioteca','Brújula','Salón de música','Dormitorio','Comedor','Relojería']
+const levels=[
+['La llave sin número',[3,4,5],[[4,1]],'El botones te entregó una llave sin número. Al darle la vuelta, apareció grabada tu letra.'],
+['El jardín interior',[0,1,4,7,8],[[0,6],[4,2]],'Entre las hojas encuentras una foto del hotel. Estás en una ventana del piso trece. La foto es de 1931.'],
+['El piano mudo',[6,3,0,1,4,5,8],[[6,0],[1,7],[4,2]],'Bajo la tapa del piano hay un plano firmado por ti. En el margen se lee «Si vuelvo, no me dejes salir».'],
+['Los huéspedes',[0,3,6,7,4,1,2,5,8],[[0,1],[4,6],[7,2],[5,3]],'En el registro solo figura un nombre, el tuyo. Lo has escrito cada noche con una caligrafía distinta.'],
+['La planta borrada',[6,7,8,5,4,3,0,1,2],[[6,3],[7,8],[0,4],[1,5],[3,7]],'La última puerta se abre a la mesa donde dibujaste el Arcadia. Tu hermana desapareció aquí. Construiste un hotel que repite aquella noche para poder buscarla. Esta vez alguien llama desde el otro lado del papel.']]
+let n=0,grid=[],hist=[],picked=-1,hint=[],won=false,highest=0,sound=false,ctx,path=[],target=[],start,exit,need
+try{highest=Math.max(0,Math.min(4,Number(localStorage.arcadiaFloor)||0))}catch{}
+const swap=(a,i,j)=>{[a[i],a[j]]=[a[j],a[i]]}
+function tone(k){if(!sound)return;try{ctx??=new AudioContext();ctx.resume();let t=ctx.currentTime,o=ctx.createOscillator(),v=ctx.createGain();o.connect(v).connect(ctx.destination);o.frequency.value=[196,233,294,349,392,466,587,698,784][k%9];v.gain.setValueAtTime(.09,t);v.gain.exponentialRampToValueAtTime(.0001,t+1.6);o.start();o.stop(t+1.65)}catch{}}
+function prepare(k){
+ n=k;let [,route,mix]=levels[n];need=route.length;start=route[0];exit=route.at(-1)
+ let pool=[1,2,3,4,5,6,7,8].map(x=>(x+n*3-1)%8+1)
+ target=Array.from({length:9},(_,i)=>{
+ let j=route.indexOf(i),doors
+ if(j<0)doors=[[0,1],[0,2],[1,2],[0,3],[0,2]][i%5]
+ else{let a=j===0?3:direction(i,route[j-1]),b=i===exit?1:direction(i,route[j+1]);doors=[a,b].sort()}
+ return {id:i===exit?0:pool.shift(),doors}
+ })
+ grid=target.slice();mix.forEach(([a,b])=>swap(grid,a,b));hist=[];hint=[];picked=-1
+}
+function direction(a,b){return {'-3':0,'1':1,'3':2,'-1':3}[b-a]}
+function trace(g){
+ let pos=start,dir=3,seen=[]
+ while(pos>=0&&pos<9&&!seen.includes(pos)){
+ let d=g[pos].doors;if(!d.includes(dir))break
+ seen.push(pos);if(pos===exit)break
+ let out=d.find(x=>x!==dir)
+ if((out===1&&pos%3===2)||(out===3&&pos%3===0))break
+ pos+=[-3,1,3,-1][out];dir=(out+2)%4
+ }
+ return seen
+}
+function load(k){D.close();prepare(k);draw('Elige dos salas para intercambiarlas. Empieza por la flecha.')}
+function draw(message){
+ path=trace(grid);won=path.at(-1)===exit&&path.length>=need
+ $('#legend').innerHTML=levels.map((_,i)=>'<span class="'+(i<=n?'on':'')+'"></span>').join('')
+ $('#floor').textContent='Planta '+(9+n)+'  /  13'
+ $('#name').textContent=levels[n][0]
+ $('#task').textContent='Conecta la entrada con el ascensor pasando por al menos '+need+' salas, incluido el ascensor. Alinea las puertas doradas.'
+ $('#moves').textContent=hist.length;$('#count').textContent=path.length+' / '+need
+ $('#undo').disabled=!hist.length;$('#hint').disabled=won
+ B.innerHTML=grid.map(({id,doors},i)=>'<button aria-label="'+(i+1)+' '+rooms[id]+', puertas '+doors.map(d=>['arriba','derecha','abajo','izquierda'][d]).join(' y ')+'" title="'+rooms[id]+'" onclick="choose('+i+')" class="'+(path.includes(i)?'live ':'')+(picked===i?'sel ':'')+(hint.includes(i)?'hint':'')+'" style="--x:'+([1,50,99][id%3])+'%;--y:'+([1,50,99][Math.floor(id/3)])+'%">'+doors.map(d=>'<i class="door d'+d+'"></i>').join('')+(i===start?'<b class="in">→</b>':'')+(i===exit?'<b class="lock">◇ '+(n+9)+'</b>':'')+'</button>').join('')+'<svg viewBox="0 0 300 300" aria-hidden="true"></svg>'
+ if(path.length){let pts=[[0,50+100*Math.floor(start/3)],...path.map(i=>[i%3*100+50,Math.floor(i/3)*100+50])],last=pts.at(-1);$('svg').innerHTML='<polyline points="'+pts.map(x=>x.join(',')).join(' ')+'"/><circle cx="'+last[0]+'" cy="'+last[1]+'" r="7" stroke="#38230d" stroke-width="2" fill="#ffd578"/>'}
+ $('#msg').textContent=won?'El ascensor se ha abierto.':message|| (path.at(-1)===exit?'Has llegado demasiado pronto. Alarga el recorrido.':path.length?'La luz se detiene en '+rooms[grid[path.at(-1)].id]+'.':'Falta una puerta a la izquierda de la sala de entrada.')
+ $('#next').hidden=!won;$('#next').textContent='Entrar en el ascensor →'
+ if(won){highest=Math.max(highest,Math.min(4,n+1));try{localStorage.arcadiaFloor=highest}catch{};[2,4,6].forEach((x,j)=>setTimeout(()=>tone(x),j*155));story()}
+}
+function choose(i){
+ if(won)return story()
+ if(i===exit){$('#msg').textContent='El ascensor está anclado. Mueve las salas que lo rodean.';return}
+ tone(grid[i].id);hint=[]
+ if(picked<0){picked=i;return draw(rooms[grid[i].id]+' seleccionada. Elige otra sala para intercambiarlas.')}
+ if(picked!==i){hist.push(grid.slice());swap(grid,i,picked)}
+ picked=-1;draw()
+}
+function helpMove(){
+ picked=-1
+ for(let i of levels[n][1]){
+ if(String(target[i].doors)===String(grid[i].doors))continue
+ let j=grid.findIndex((t,k)=>k!==exit&&String(t.doors)===String(target[i].doors)&&(!levels[n][1].includes(k)||String(t.doors)!==String(target[k].doors)))
+ if(j>=0){hint=[i,j];draw('Intercambia '+rooms[grid[i].id]+' y '+rooms[grid[j].id]+'.');return}
+ }}
+function modal(title,text,buttons){D.innerHTML='<small>Hotel Arcadia · '+(n+9)+'</small><h2>'+title+'</h2><p>'+text+'</p>'+buttons;if(!D.open)D.showModal()}
+function story(){modal('Planta '+(9+n),levels[n][3],n<4?'<button class="gold" onclick="load(n+1)">Subir a la planta '+(10+n)+' ↑</button>':'<button class="gold" onclick="finish(true)">Dibujar una puerta para ella</button><button onclick="finish(false)">Romper el plano</button>')}
+function finish(door){modal(door?'La habitación diez':'Luz de día',door?'Dibujas una puerta más. Tu hermana cruza el umbral y te abraza. Al bajar, el botones os entrega dos llaves sin número.':'El hotel se pliega hasta caber en tu mano. En el solar vacío, tu hermana, ya anciana, te mira y dice «Por fin has dejado de buscarme dentro».','<button class="gold" onclick="story()">Cambiar mi decisión</button><button onclick="load(0)">Volver al principio</button>')}
+$('#floors').onclick=()=>modal('El ascensor','Elige una planta desbloqueada para volver a jugarla.','<nav>'+levels.map((_,i)=>'<button '+(i>highest?'disabled':'')+' onclick="load('+i+')">'+(i+9)+'</button>').join('')+'</nav><button onclick="D.close()">Volver</button>')
+$('#help').onclick=()=>modal('Cómo jugar','Pulsa dos habitaciones para intercambiar su posición. Las barras doradas son puertas. Una sala solo se conecta con la siguiente si las dos puertas coinciden. La luz entra por la flecha y viaja hasta la primera puerta bloqueada. El ascensor marcado con ◇ es fijo.','<button class="gold" onclick="D.close()">Entendido</button>')
+$('#sound').onclick=()=>{sound=!sound;tone(4);$('#sound').textContent=sound?'♫ Silenciar':'♫ Sonido'}
+$('#undo').onclick=()=>{if(hist.length){grid=hist.pop();picked=-1;hint=[];draw()}}
+$('#reset').onclick=()=>load(n);$('#next').onclick=story;$('#hint').onclick=helpMove;load(highest)
+</script></html>
