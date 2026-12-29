@@ -1582,7 +1582,67 @@ body.motion-paused .world-wordmark .wm1,body.motion-paused .world-wordmark stron
 @keyframes warpFade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @keyframes warpOut{0%{opacity:1;transform:scale(1)}35%{opacity:1;filter:brightness(1.9)}100%{opacity:0;transform:scale(1.6);filter:brightness(2.4)}}
 @media(prefers-reduced-motion:reduce){.warp{display:none!important}}
-</style></head><body class="playroom">
+</style><style id="fx-pro">
+/* ============ START HERE ============ */
+@property --ang{syntax:'<angle>';inherits:false;initial-value:0deg}
+.start-here{margin-top:6px}
+.start-sub{margin:-8px 0 18px;color:var(--ink-soft);font-size:16px}
+.start-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.start-card{position:relative;display:flex;flex-direction:column;border-radius:22px;background:#fff;color:var(--ink);text-decoration:none;box-shadow:0 14px 30px -18px rgba(90,50,120,.45);isolation:isolate}
+.start-card::before{content:'';position:absolute;inset:-1.5px;z-index:-1;border-radius:23.5px;background:conic-gradient(from var(--ang),#ffb3d6,#c9b6ff,#a7e3ff,#ffd6a8,#ffb3d6);animation:fxSpin 6s linear infinite}
+.start-card::after{content:'';position:absolute;inset:0;z-index:-1;border-radius:22px;background:#fff}
+@keyframes fxSpin{to{--ang:360deg}}
+.sc-media{position:relative;overflow:hidden;border-radius:20px 20px 0 0;aspect-ratio:16/9;background:#f6f0fb}
+.sc-media img{width:100%;height:100%;object-fit:cover;transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+.sc-agent .sc-media img{object-fit:cover;object-position:18% 50%;transform:scale(1.35);transform-origin:18% 50%}
+.start-card:hover .sc-media img{transform:scale(1.06)}
+.sc-agent:hover .sc-media img{transform:scale(1.45)}
+.sc-chart{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:6px;padding:14px 16px;background:radial-gradient(80% 120% at 0% 0%,#efe6ff,transparent 60%),radial-gradient(80% 120% at 100% 100%,#ffe3f0,transparent 60%),#fbf7ff}
+.sc-num b{display:block;white-space:nowrap;font:800 clamp(28px,2.6vw,40px)/1 var(--display);letter-spacing:-.04em;background:linear-gradient(100deg,#7b5cf0,#e0559c);-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums}
+.sc-num span{display:block;margin-top:6px;font:600 11.5px/1.3 var(--mono);color:var(--ink-soft)}
+.sc-scatter{width:100%;height:100%;max-height:130px}
+.sc-scatter path{stroke:#c7b6f3;stroke-width:1.2;stroke-dasharray:3 3;fill:none}
+.sc-scatter circle{fill:#e0559c;opacity:.78}
+.sc-scatter circle:nth-child(3n){fill:#8a6cf0}
+.sc-body{display:flex;flex-direction:column;gap:6px;padding:16px 18px 18px;flex:1}
+.sc-kicker{font:700 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--rose,#c2407e)}
+.sc-body h4{margin:0;font:800 22px/1.1 var(--display);letter-spacing:-.03em}
+.sc-body p{margin:0;font-size:15px!important;line-height:1.55;color:var(--ink-2)}
+.sc-go{margin-top:auto;padding-top:10px;font:700 12px var(--mono);color:#6b4fd8}
+.sc-go::after{content:' ›';transition:margin .3s}
+.start-card:hover .sc-go::after{margin-left:6px}
+.start-card:focus-visible{outline:3px solid #b79cff;outline-offset:3px}
+body.night .start-card::after,body.night .start-card{background:#2c2140;color:#f3ecff}
+body.night .sc-body p{color:#d9cdea}
+body.night .sc-chart{background:#2a2040}
+@media (max-width:900px){.start-grid{grid-template-columns:1fr}.sc-media{aspect-ratio:16/8}}
+/* ============ HOLO TILT + GLARE ============ */
+.fx-tilt{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-4px)!important;animation:none!important;transition:transform .15s ease-out,box-shadow .3s!important;box-shadow:0 26px 44px -24px rgba(110,60,150,.5)!important;will-change:transform}
+.fx-glare{position:absolute;inset:0;z-index:5;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .35s;background:radial-gradient(420px circle at var(--gx,50%) var(--gy,50%),rgba(255,255,255,.32),rgba(255,214,238,.1) 30%,transparent 60%),linear-gradient(115deg,transparent 30%,rgba(190,170,255,.1) 45%,rgba(255,190,225,.1) 55%,transparent 70%);mix-blend-mode:soft-light}
+.fx-tilt>.fx-glare{opacity:1}
+.fx-host{position:relative}
+/* ============ TITLE REVEAL ============ */
+.section-title.fx-title{animation:fxTitleIn 1.15s cubic-bezier(.2,.8,.2,1) both}
+.section-title.fx-title{background:linear-gradient(100deg,var(--ink) 0 38%,#e0559c 46%,#9b7bff 52%,var(--ink) 60% 100%);background-size:260% 100%;-webkit-background-clip:text;background-clip:text;color:transparent}
+@keyframes fxTitleIn{0%{opacity:0;filter:blur(12px);letter-spacing:.04em;transform:translateY(14px);background-position:100% 0}55%{opacity:1;filter:blur(0)}100%{opacity:1;letter-spacing:-.05em;transform:none;background-position:0 0}}
+.section-title.fx-title::after{animation:fxBar 1.1s .25s cubic-bezier(.2,.8,.2,1) both;transform-origin:left}
+@keyframes fxBar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+/* ============ MAGNETIC BUTTONS ============ */
+.fx-mag{transition:translate .25s cubic-bezier(.2,.8,.2,1)}
+@media (prefers-reduced-motion:reduce){.start-card::before{animation:none}.section-title.fx-title,.section-title.fx-title::after{animation:none}}
+body.motion-paused .start-card::before{animation:none}
+.sc-experts{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.sc-experts li{display:flex;align-items:center;gap:7px;padding:5px 9px;border-radius:999px;background:rgba(255,255,255,.75);border:1px solid #eadff7;font:700 11.5px var(--mono);color:#4b3970;white-space:nowrap;box-shadow:0 6px 14px -10px rgba(110,70,160,.5)}
+.sc-experts li i{width:8px;height:8px;border-radius:50%;background:#e0559c;box-shadow:0 0 0 3px rgba(224,85,156,.18);animation:fxPulse 1.8s ease-in-out infinite}
+.sc-experts li:nth-child(2) i{background:#8a6cf0;box-shadow:0 0 0 3px rgba(138,108,240,.18);animation-delay:.3s}
+.sc-experts li:nth-child(3) i{background:#2fb38a;box-shadow:0 0 0 3px rgba(47,179,138,.18);animation-delay:.6s}
+@keyframes fxPulse{50%{transform:scale(1.5);opacity:.6}}
+body.night .sc-experts li{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.12);color:#eadff7}
+body.motion-paused .sc-experts li i{animation:none}
+@media (prefers-reduced-motion:reduce){.sc-experts li i{animation:none}}
+.sc-agent .sc-media img{transform:none}
+</style>
+</head><body class="playroom">
 <svg class="icon-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
 <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2 2.8 6.8 7.2.6-5.5 4.7 1.7 7-6.2-3.8-6.2 3.8 1.7-7L2 9.4l7.2-.6Z"/></symbol>
 <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 21S2 15 2 8.5C2 2 9 1 12 7c3-6 10-5 10 1.5C22 15 12 21 12 21Z"/></symbol>
@@ -1776,6 +1836,15 @@ body.motion-paused .world-wordmark .wm1,body.motion-paused .world-wordmark stron
 <figure class="polaroid p1" onclick="openLightbox('malu_photo_editorial.webp', 'image')"><img alt="María Luisa Ros Bolea in an editorial shoot" loading="lazy" src="malu_photo_editorial.webp"/><figcaption>editorial shoot</figcaption></figure>
 <p class="polaroid-note">Also a commercial and editorial model: I know both sides of the camera.</p>
 <figure class="polaroid p2" onclick="openLightbox('malu_photo_pink.webp', 'image')"><img alt="María Luisa Ros Bolea in pink" loading="lazy" src="malu_photo_pink.webp"/><figcaption>pink, always</figcaption></figure>
+</div>
+<div class="content-block start-here">
+<h3 class="block-title">Start here</h3>
+<p class="start-sub">Short on time? These three pieces show what I do best.</p>
+<div class="start-grid">
+<a class="start-card sc-agent" href="#agents"><div class="sc-media sc-chart sc-xr"><div class="sc-num"><b data-count>52 s</b><span>URL to full report</span></div><ul class="sc-experts" aria-label="The three AI experts"><li><i></i>SEO · GEO</li><li><i></i>Creative</li><li><i></i>Growth</li></ul></div><div class="sc-body"><span class="sc-kicker">AI agent · n8n</span><h4>Brand X-Ray</h4><p>Three AI experts audit any brand in about a minute and hand back a campaign plan.</p><span class="sc-go">Level 06 · AI Agents</span></div></a>
+<a class="start-card sc-film" href="#ai"><div class="sc-media"><img src="Undercurrent_poster.webp" alt="A still from the AI short film Undercurrent" loading="lazy"></div><div class="sc-body"><span class="sc-kicker">AI short film</span><h4>Undercurrent</h4><p>A cyberpunk short I directed end to end: story, continuity, edit, grade and sound.</p><span class="sc-go">Level 05 · AI Portfolio</span></div></a>
+<a class="start-card sc-data" href="#data"><div class="sc-media sc-chart"><div class="sc-num"><b data-count>0.9146</b><span>R² on 7,968 real listings</span></div><svg class="sc-scatter" viewBox="0 0 100 100" aria-hidden="true"><path d="M4 96 L96 4"/><circle cx="35.2" cy="59.3" r="1.9"/><circle cx="14.1" cy="78.3" r="1.9"/><circle cx="53.0" cy="48.5" r="1.9"/><circle cx="50.6" cy="47.7" r="1.9"/><circle cx="11.1" cy="91.1" r="1.9"/><circle cx="15.6" cy="83.4" r="1.9"/><circle cx="43.7" cy="54.8" r="1.9"/><circle cx="26.8" cy="76.2" r="1.9"/><circle cx="60.7" cy="31.2" r="1.9"/><circle cx="41.3" cy="61.4" r="1.9"/><circle cx="90.0" cy="6.0" r="1.9"/><circle cx="32.3" cy="64.0" r="1.9"/><circle cx="20.1" cy="75.8" r="1.9"/><circle cx="76.6" cy="19.7" r="1.9"/><circle cx="23.2" cy="84.9" r="1.9"/><circle cx="39.3" cy="65.3" r="1.9"/><circle cx="54.0" cy="43.9" r="1.9"/><circle cx="25.3" cy="73.8" r="1.9"/><circle cx="65.2" cy="39.9" r="1.9"/><circle cx="57.2" cy="40.3" r="1.9"/><circle cx="46.1" cy="57.5" r="1.9"/><circle cx="66.7" cy="22.3" r="1.9"/><circle cx="28.5" cy="78.6" r="1.9"/><circle cx="81.5" cy="22.1" r="1.9"/><circle cx="69.3" cy="35.0" r="1.9"/><circle cx="17.9" cy="64.4" r="1.9"/><circle cx="43.1" cy="56.7" r="1.9"/><circle cx="49.1" cy="54.7" r="1.9"/><circle cx="11.3" cy="94.0" r="1.9"/><circle cx="56.1" cy="53.5" r="1.9"/><circle cx="81.5" cy="22.4" r="1.9"/><circle cx="57.9" cy="32.8" r="1.9"/><circle cx="56.7" cy="55.3" r="1.9"/><circle cx="87.4" cy="9.3" r="1.9"/><circle cx="47.8" cy="53.4" r="1.9"/><circle cx="66.9" cy="35.0" r="1.9"/><circle cx="62.4" cy="25.6" r="1.9"/><circle cx="31.9" cy="68.6" r="1.9"/><circle cx="40.4" cy="60.3" r="1.9"/><circle cx="46.8" cy="54.4" r="1.9"/><circle cx="22.1" cy="76.2" r="1.9"/><circle cx="72.5" cy="25.9" r="1.9"/><circle cx="18.9" cy="81.0" r="1.9"/><circle cx="81.2" cy="12.3" r="1.9"/><circle cx="14.8" cy="93.0" r="1.9"/><circle cx="82.2" cy="15.2" r="1.9"/></svg></div><div class="sc-body"><span class="sc-kicker">Master's thesis · 9/10</span><h4>Valoralia Systems</h4><p>A model that prices Madrid homes from their data and their listing photos.</p><span class="sc-go">Level 04 · Big Data</span></div></a>
+</div>
 </div>
 <div class="content-block">
 <h3 class="block-title">Skill Tree</h3>
@@ -2154,7 +2223,6 @@ body.motion-paused .world-wordmark .wm1,body.motion-paused .world-wordmark stron
 <div class="canva-block">
 <h3 class="block-title">Personal projects</h3>
 <div class="noai-note"><span class="noai-badge">0% AI</span><p><b>Pure graphic design.</b> <span>I started this collection before generative AI existed. Every piece is composed by hand, layer by layer, in Canva and Photoshop: no AI images, no AI text, no AI animation.</span></p></div>
-<p class="canva-intro oneoff"><b>Made for brands on request.</b> <span>Besides these personal pieces, I design one-off banners, posters and campaigns for companies that ask me for them.</span></p>
 <div class="gallery-grid canva-grid">
 <div class="gallery-card">
 <div class="card-media" onclick="openLightbox('banner_sprite_refresh.webp', 'image')">
@@ -2212,61 +2280,6 @@ body.motion-paused .world-wordmark .wm1,body.motion-paused .world-wordmark stron
 </div>
 </div>
 <div class="gallery-card">
-<div class="card-media" onclick="openLightbox('banner_happy_hour_v2.mp4', 'video')">
-<video preload="none" loop="" muted="" playsinline="" poster="banner_happy_hour_v2_poster.webp" style="object-position:center" onloadeddata="if(this.paused&amp;&amp;this.currentTime&lt;1)this.currentTime=3" onmouseout="this.pause()" onmouseover="this.play()" src="banner_happy_hour_v2.mp4"></video>
-<div class="carousel-overlay"><i class="fas fa-play"></i></div>
-</div>
-<div class="card-info">
-<h4 class="card-title">Happy Hour</h4>
-<p class="card-desc">Animated Instagram post for a cocktail bar, shown inside the feed: the bottle pours and the liquid splashes over the glass.</p>
-<div class="card-tags"><span class="tag tag-noai">No AI</span><span class="tag">Social post</span><span class="tag">Canva</span><span class="tag">Photoshop</span><span class="tag">Personal project</span></div>
-</div>
-</div>
-<div class="gallery-card">
-<div class="card-media" onclick="openLightbox('banner_sweet.webp', 'image')">
-<img alt="Sweet" loading="lazy" src="banner_sweet.webp"/>
-<div class="carousel-overlay"><i class="fas fa-eye"></i></div>
-</div>
-<div class="card-info">
-<h4 class="card-title">Sweet</h4>
-<p class="card-desc">Pastry poster: marble letters crossed by a row of macarons, with scrapbook details.</p>
-<div class="card-tags"><span class="tag tag-noai">No AI</span><span class="tag">Poster</span><span class="tag">Canva</span><span class="tag">Photoshop</span><span class="tag">Personal project</span></div>
-</div>
-</div>
-<div class="gallery-card">
-<div class="card-media" onclick="openLightbox('branding_burger_bar.webp', 'image')" style="background:#24150f">
-<img alt="Burger Bar" loading="lazy" src="branding_burger_bar.webp" style="object-fit:contain;object-position:center"/>
-<div class="carousel-overlay"><i class="fas fa-eye"></i></div>
-</div>
-<div class="card-info">
-<h4 class="card-title">Burger Bar</h4>
-<p class="card-desc">Daily menu banner for a burger bar: script title, the menu on a chalkboard and the food front and centre. The “yourwebsite.com” line is there on purpose, so a client can picture their own website in its place.</p>
-<div class="card-tags"><span class="tag tag-noai">No AI</span><span class="tag">Menu banner</span><span class="tag">Canva</span><span class="tag">Photoshop</span><span class="tag">Personal project</span></div>
-</div>
-</div>
-<div class="gallery-card">
-<div class="card-media" onclick="openLightbox('banner_milkshake_v2.mp4', 'video')">
-<video preload="none" loop="" muted="" playsinline="" poster="banner_milkshake_v2_poster.webp" onloadeddata="if(this.paused&amp;&amp;this.currentTime&lt;1)this.currentTime=3" onmouseout="this.pause()" onmouseover="this.play()" src="banner_milkshake_v2.mp4"></video>
-<div class="carousel-overlay"><i class="fas fa-play"></i></div>
-</div>
-<div class="card-info">
-<h4 class="card-title">Try our New Milkshake</h4>
-<p class="card-desc">Animated banner: the title appears first, then the cup fills up and the cream lands on top.</p>
-<div class="card-tags"><span class="tag tag-noai">No AI</span><span class="tag">Animated banner</span><span class="tag">Canva</span><span class="tag">Photoshop</span><span class="tag">Personal project</span></div>
-</div>
-</div>
-<div class="gallery-card">
-<div class="card-media" onclick="openLightbox('branding_best_beer.webp', 'image')">
-<img alt="The Best Beer" loading="lazy" src="branding_best_beer.webp"/>
-<div class="carousel-overlay"><i class="fas fa-eye"></i></div>
-</div>
-<div class="card-info">
-<h4 class="card-title">The Best Beer</h4>
-<p class="card-desc">Bar poster: the pour cuts straight through the title, with bold type on a dark background. The “yourwebsite.com” line is there on purpose, so a client can picture their own website in its place.</p>
-<div class="card-tags"><span class="tag tag-noai">No AI</span><span class="tag">Poster</span><span class="tag">Canva</span><span class="tag">Photoshop</span><span class="tag">Personal project</span></div>
-</div>
-</div>
-<div class="gallery-card">
 <div class="card-media" onclick="openLightbox('banner_sky.webp', 'image')">
 <img alt="Sky" loading="lazy" src="banner_sky.webp"/>
 <div class="carousel-overlay"><i class="fas fa-eye"></i></div>
@@ -2275,17 +2288,6 @@ body.motion-paused .world-wordmark .wm1,body.motion-paused .world-wordmark stron
 <h4 class="card-title">Sky</h4>
 <p class="card-desc">Text effect: each letter filled with sky and clouds, with butterflies and stardust around it.</p>
 <div class="card-tags"><span class="tag tag-noai">No AI</span><span class="tag">Text effect</span><span class="tag">Canva</span><span class="tag">Photoshop</span><span class="tag">Personal project</span></div>
-</div>
-</div>
-<div class="gallery-card">
-<div class="card-media" onclick="openLightbox('branding_japan_food.webp', 'image')">
-<img alt="Japan Food" loading="lazy" src="branding_japan_food.webp"/>
-<div class="carousel-overlay"><i class="fas fa-eye"></i></div>
-</div>
-<div class="card-info">
-<h4 class="card-title">Japan Food</h4>
-<p class="card-desc">Restaurant poster: a red rising sun with the kanji for sushi over a top-down table shot. The “yourwebsite.com” line is there on purpose, so a client can picture their own website in its place.</p>
-<div class="card-tags"><span class="tag tag-noai">No AI</span><span class="tag">Restaurant promo</span><span class="tag">Canva</span><span class="tag">Photoshop</span><span class="tag">Personal project</span></div>
 </div>
 </div>
 </div>
@@ -2873,7 +2875,7 @@ body.motion-paused .world-wordmark .wm1,body.motion-paused .world-wordmark stron
 <p>
             Open to roles and projects in data analytics, digital strategy and creative AI. Email or LinkedIn is the fastest way to reach me.
         </p>
-<p class="contact-extra"><b>Need a one-off piece?</b> <span>I also take on standalone projects for companies when they ask: AI commercials, banners, posters or social content.</span></p>
+<p class="contact-extra"><b>Where I fit best:</b> <span>a team where marketing, data and AI work together. Based between Murcia and Madrid, and happy to work remotely.</span></p>
 <div class="social-links-big">
 <a class="social-btn btn-linkedin" href="https://www.linkedin.com/in/marialuisarosbolea/" target="_blank">
 <i class="fab fa-linkedin"></i> LinkedIn
@@ -3532,6 +3534,9 @@ const I18N={"T":{"Cyberpunk short film · 46 s":"Cortometraje cyberpunk · 46 s"
 Object.assign(I18N.T,{"AI Agents": "Agentes IA", "automation lab": "laboratorio de automatización", "Agents": "Agentes", "Agents and automations I design and build so the work gets done on its own: they research, analyse, write and deliver. One works for brands, two work for me.": "Agentes y automatizaciones que diseño y construyo para que el trabajo se haga solo: investigan, analizan, escriben y entregan. Uno trabaja para las marcas y el otro trabaja para mí.", "AI agents & automation": "Agentes de IA y automatización", "Loading the report…": "Cargando el informe…", "Open the report": "Abrir el informe", "Click to read the report": "Pulsa para leer el informe", "A real report the workflow wrote in 52 seconds (in Spanish)": "Un informe real que el flujo escribió en 52 segundos", "Live workflow": "Flujo en directo", "the AI boardroom": "la sala de juntas con IA", "Type in a website and, in about a minute, three AI experts audit the brand and hand you an agency-grade report.": "Escribes una web y, en un minuto, tres expertas de IA auditan la marca y te entregan un informe de agencia.", "A form collects the brand and its goal. n8n reads the whole website, listens to what the internet says about it and measures it with real data. Then three AI specialists in SEO and GEO, creative direction and growth debate in parallel, and an account director turns their opinions into a campaign idea, reel hooks and a 30-60-90 day plan, laid out as a pastel magazine.": "Un formulario recoge la marca y su objetivo. n8n lee la web entera, escucha lo que dice Internet de ella y la mide con datos reales. Después, tres especialistas de IA en SEO y GEO, dirección creativa y growth debaten a la vez, y una directora de cuentas convierte sus opiniones en una idea de campaña, ganchos para reels y un plan a 30, 60 y 90 días, maquetado como una revista pastel.", "31-node workflow in four acts, built from scratch": "Flujo de 31 nodos en cuatro actos, hecho desde cero", "Technical X-ray: SEO score, tracking pixels, real colours and fonts": "Radiografía técnica: nota SEO, píxeles de medición, colores y tipografías reales", "Three expert agents in parallel, plus an account director": "Tres agentes expertas en paralelo y una directora de cuentas", "Three modes: a client, a competitor or my own company": "Tres modos: un cliente, un competidor o mi propia empresa", "Every lead saved in a built-in CRM table": "Cada contacto se guarda en una tabla que hace de CRM", "Designed, prompted & engineered by me": "Diseñado, escrito y programado por mí", "Try it live": "Pruébalo en directo", "Sample report": "Informe de ejemplo", "n8n template": "Plantilla de n8n", "Inside the workflow": "Por dentro del flujo", "The real n8n canvas: every act has a pastel note explaining what happens, why and what it is for.": "El lienzo real de n8n: cada acto tiene una nota pastel que explica qué pasa, por qué y para qué sirve.", "Act I": "Acto I", "Act II": "Acto II", "Act III": "Acto III", "Act IV": "Acto IV", "The briefing": "El briefing", "The research": "La investigación", "The boardroom": "La sala de juntas", "The delivery": "La entrega", "A pastel form collects the brief, cleans it and saves the lead.": "Un formulario pastel recoge el briefing, lo limpia y guarda el contacto.", "Firecrawl reads the site, Brave Search listens to the internet and code turns it all into metrics.": "Firecrawl lee la web, Brave Search escucha a Internet y el código lo convierte todo en métricas.", "Three Claude agents audit the brand in parallel and return structured JSON.": "Tres agentes de Claude auditan la marca a la vez y devuelven JSON estructurado.", "An account director writes the strategy and the report appears on screen.": "Una directora de cuentas escribe la estrategia y el informe aparece en pantalla.", "Waking Rosita up…": "Despertando a Rosita…", "Open the demo": "Abrir la demo", "Click to talk to Rosita": "Pulsa para hablar con Rosita", "Live demo with invented data · interface in Spanish": "Demo en directo con datos inventados", "Live demo": "Demo en directo", "Personal agent": "Agente personal", "my personal assistant": "mi asistente personal", "I tell her things the way I would say them out loud, and she organises my life.": "Le cuento las cosas como las diría en voz alta y ella me organiza la vida.", "Rosita is the agent I use every day. I write “dentist on Thursday at 10” or “buy milk and eggs” and she works out what it is, when it is and where it belongs: appointments, birthdays, monthly payments, daily habits or the shopping list. Every morning she greets me with what matters today and tomorrow.": "Rosita es el agente que uso cada día. Le escribo «el jueves dentista a las 10» o «compra leche y huevos» y ella entiende qué es, cuándo es y dónde va: citas, cumpleaños, pagos de cada mes, hábitos diarios o la lista de la compra. Cada mañana me saluda con lo importante de hoy y de mañana.", "Natural language in, structured agenda out": "Entra lenguaje natural, sale una agenda ordenada", "Understands relative dates like “next Friday”": "Entiende fechas relativas como «el viernes que viene»", "Birthdays, appointments, tasks, habits and shopping on one board": "Cumpleaños, citas, tareas, hábitos y compra en un solo tablero", "Real-time database synced across my devices": "Base de datos en tiempo real sincronizada en todos mis dispositivos", "Prompt to JSON": "Prompt a JSON", "Real-time DB": "Base de datos en tiempo real", "Built for myself with Claude, designed by me": "Hecho para mí con Claude y diseñado por mí"});Object.assign(I18N.R,{"About these agents: both are working tools, not mock-ups. Brand X-Ray runs on n8n with Claude, Firecrawl and Brave Search, and you can try it with any real website. Rosita is my personal assistant, and her demo uses invented data because my real agenda is private.": "<strong>Sobre estos agentes:</strong> los dos son herramientas que funcionan de verdad, no maquetas. Brand X-Ray funciona en n8n con Claude, Firecrawl y Brave Search, y puedes probarlo con cualquier web real. Rosita es mi asistente personal, y su demo usa datos inventados porque mi agenda real es privada."});
 Object.assign(I18N.T,{"Agents and automations I design and build so the work gets done on its own: they research, analyse, write and deliver. One works for brands, two work for me.": "Agentes y automatizaciones que diseño y construyo para que el trabajo se haga solo: investigan, analizan, escriben y entregan. Uno trabaja para las marcas y dos trabajan para mí.", "Loading player 1…": "Cargando al jugador 1…", "Play the demo": "Jugar la demo", "Click to play: complete a mission": "Pulsa para jugar: completa una misión", "Playable demo with invented data · interface in Spanish": "Demo jugable con datos inventados", "Running daily": "Funciona cada día", "n8n workflow": "Flujo de n8n", "my life in game mode": "mi vida en modo videojuego", "Home, work, my content, my studies and every birthday turned into missions with XP and levels.": "Casa, trabajo, mi contenido, mis estudios y todos los cumpleaños convertidos en misiones con XP y niveles.", "A 33-node n8n workflow with four channels on one table. I chat with a Claude agent that saves, moves, completes or deletes missions in plain Spanish. A private gamer HUD shows today, the week, final bosses and the birthday raid. One click on COMPLETE adds XP, and repeating missions come back on their own. Every morning at 8:00 a Game Master email tells me what matters today.": "Un flujo de n8n de 33 nodos con cuatro canales sobre una sola tabla. Hablo con un agente de Claude que guarda, mueve, completa o borra misiones como se lo diría a una amiga. Un HUD gamer privado me enseña el día, la semana, los jefes finales y el raid de cumpleaños. Un clic en COMPLETAR suma XP y las misiones que se repiten vuelven solas. Cada mañana a las 8:00 me llega un email del Game Master con lo importante del día.", "AI agent with memory and five tools": "Agente de IA con memoria y cinco herramientas", "Code calculates the XP, so the AI never invents points": "La XP la calcula el código, así la IA nunca se inventa puntos", "Daily, weekly, monthly and yearly repeats handled automatically": "Repeticiones diarias, semanales, mensuales y anuales automáticas", "The agent calls the same workflow as a tool: one reward logic for chat and HUD": "El agente llama a este mismo flujo como herramienta: una sola lógica de recompensa para el chat y el HUD", "Private web HUD and an 8:00 briefing email": "HUD web privado y email de briefing a las 8:00", "Data tables": "Tablas de datos", "Morning email": "Email de la mañana"});Object.assign(I18N.R,{"About these agents: all three are working tools, not mock-ups. Brand X-Ray runs on n8n with Claude, Firecrawl and Brave Search, and you can try it with any real website. Rosita and Malu Quest OS organise my own life, so their demos use invented data because my real agenda is private.": "<strong>Sobre estos agentes:</strong> los tres son herramientas que funcionan de verdad, no maquetas. Brand X-Ray funciona en n8n con Claude, Firecrawl y Brave Search, y puedes probarlo con cualquier web real. Rosita y Malu Quest OS organizan mi propia vida, así que sus demos usan datos inventados porque mi agenda real es privada."});
 Object.assign(I18N.T,{"Video Games": "Videojuegos", "press start": "press start", "playable games": "juegos jugables", "Browser games I write, design and direct under MRB Interactive, my concept game studio. Mystery, puzzles and art deco hotels that run right here, with no download, on desktop and mobile.": "Videojuegos para el navegador que escribo, diseño y dirijo con MRB Interactive, mi estudio de juegos conceptual. Misterio, puzles y hoteles art déco que funcionan aquí mismo, sin descargar nada, en ordenador y en móvil.", "Both games are in Spanish and save your progress in your browser, so you can close the tab and pick up where you left off. They open in a new tab.": "Los dos juegos están en español y guardan tu partida en el navegador, así que puedes cerrar la pestaña y seguir donde lo dejaste. Se abren en una pestaña nueva.", "Press start": "Pulsa start", "Playable": "Jugable", "Narrative mystery": "Misterio narrativo", "Spatial puzzle": "Puzle espacial", "Madrid, 1968. A necklace disappears in twelve seconds.": "Madrid, 1968. Un collar desaparece en doce segundos.", "You sit at the editing table and decide which memories to cut so that three witnesses can rebuild the robbery. Then a second film forces you to decide what to do with the truth.": "Ocupas la mesa de montaje y decides qué recuerdos cortar para que tres testigos puedan reconstruir el robo. Después, una segunda película te obliga a decidir qué hacer con la verdad.", "Narrative mystery played at an editing table": "Misterio narrativo que se juega en una mesa de montaje", "Two cases, several chapters and more than one ending": "Dos casos, varios capítulos y más de un final", "Music and sound effects created live in the browser": "Música y efectos de sonido creados en directo en el navegador", "Progress saved automatically": "La partida se guarda sola", "Written and directed by me, built with AI assistance and AI-generated images": "Escrito y dirigido por mí, creado con asistencia de IA e imágenes generadas con IA", "Play now": "Jugar ahora", "Public demo": "Demo pública", "At the Hotel Arcadia, the rooms change places.": "En el Hotel Arcadia, las habitaciones cambian de sitio.", "Swap rooms and line up their doors to guide the light to the lift. Each floor reveals a clue about your sister’s disappearance.": "Intercambia salas y alinea sus puertas para guiar la luz hasta el ascensor. Cada planta revela una pista sobre la desaparición de tu hermana.", "Spatial puzzle with a narrative mystery": "Puzle espacial con un misterio narrativo", "Five floors, nine rooms and two endings": "Cinco plantas, nueve habitaciones y dos finales", "Hints, undo and optional sound made in the browser": "Pistas, deshacer y sonido opcional creado en el navegador", "Remembers the highest floor you unlock": "Recuerda la planta más alta que desbloqueas", "Designed and directed by me, built with AI assistance and AI-generated illustrations": "Diseñado y dirigido por mí, creado con asistencia de IA e ilustraciones generadas con IA"});
+Object.assign(I18N.T,{"Where I fit best:": "Dónde mejor encajo:", "a team where marketing, data and AI work together. Based between Murcia and Madrid, and happy to work remotely.": "en un equipo donde el marketing, los datos y la IA trabajan juntos. Vivo entre Murcia y Madrid y encantada de trabajar en remoto."});
+Object.assign(I18N.T,{"Start here": "Empieza por aquí", "Short on time? These three pieces show what I do best.": "¿Poco tiempo? Estas tres piezas enseñan lo que mejor hago.", "AI agent · n8n": "Agente de IA · n8n", "Three AI experts audit any brand in about a minute and hand back a campaign plan.": "Tres expertos de IA auditan cualquier marca en un minuto y te devuelven un plan de campaña.", "Level 06 · AI Agents": "Nivel 06 · Agentes IA", "AI short film": "Cortometraje con IA", "A cyberpunk short I directed end to end: story, continuity, edit, grade and sound.": "Un corto cyberpunk que dirigí de principio a fin: historia, continuidad, montaje, color y sonido.", "Level 05 · AI Portfolio": "Nivel 05 · Portfolio IA", "R² on 7,968 real listings": "R² con 7.968 anuncios reales", "Master's thesis · 9/10": "TFM · 9/10", "A model that prices Madrid homes from their data and their listing photos.": "Un modelo que tasa viviendas de Madrid a partir de sus datos y de las fotos del anuncio.", "Level 04 · Big Data": "Nivel 04 · Big Data"});
+Object.assign(I18N.T,{"URL to full report":"de URL a informe","Growth":"Crecimiento"});
 let lang=readPref('malu-lang')==='es'?'es':'en';
 const origText=new Map(),origRich=new Map(),norm=s=>s.replace(/\s+/g,' ').trim();
 function trText(node){const raw=node.data,k=norm(raw);if(!k)return;const es=I18N.T[k];if(es===undefined||es===k)return;if(!origText.has(node))origText.set(node,raw);const v=raw.match(/^\s*/)[0]+es+raw.match(/\s*$/)[0];if(node.data!==v)node.data=v}
@@ -4511,6 +4516,60 @@ canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();document.body.
       if(t<2.15)requestAnimationFrame(f);else{w.classList.remove('on');w.style.cssText='';cx.clearRect(0,0,W,H)}
     })(t0);
   });
+})();
+</script>
+<script id="fx-pro-js">
+(()=>{
+  const rm=matchMedia('(prefers-reduced-motion: reduce)');
+  const off=()=>rm.matches||document.body.classList.contains('motion-paused');
+  const fine=matchMedia('(hover:hover) and (pointer:fine)').matches;
+  /* 1) Holographic tilt + glare on cards */
+  const SEL='.start-card,.gallery-card,.cert-card,.repo-card,.tfm-metric,.skill-box,.stat-card,.ai-tool-card';
+  if(fine){
+    let cur=null,raf=0,ev=null;
+    const reset=el=>{el.classList.remove('fx-tilt');el.style.removeProperty('--rx');el.style.removeProperty('--ry')};
+    const tick=()=>{raf=0;const e=ev;if(!e)return;
+      const el=off()?null:(e.target.closest&&e.target.closest(SEL));
+      if(cur&&cur!==el)reset(cur);cur=el;if(!el)return;
+      if(!el.querySelector(':scope>.fx-glare')){if(getComputedStyle(el).position==='static')el.classList.add('fx-host');const g=document.createElement('span');g.className='fx-glare';g.setAttribute('aria-hidden','true');el.appendChild(g)}
+      const r=el.getBoundingClientRect();const x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+      const max=r.width>520?2.5:r.width>320?6:8;
+      el.style.setProperty('--rx',((.5-y)*max).toFixed(2)+'deg');el.style.setProperty('--ry',((x-.5)*max).toFixed(2)+'deg');
+      el.style.setProperty('--gx',(x*100).toFixed(1)+'%');el.style.setProperty('--gy',(y*100).toFixed(1)+'%');
+      el.classList.add('fx-tilt');
+    };
+    addEventListener('pointermove',e=>{ev=e;if(!raf)raf=requestAnimationFrame(tick)},{passive:true});
+    document.addEventListener('pointerleave',()=>{if(cur)reset(cur);cur=null});
+    addEventListener('scroll',()=>{if(cur){reset(cur);cur=null}},{passive:true,capture:true});
+    /* 2) Magnetic primary buttons */
+    const BTN='.btn-glow,.btn-pill.dark,.cv-btn,.social-btn';
+    let mag=null;
+    addEventListener('pointermove',e=>{const b=off()?null:(e.target.closest&&e.target.closest(BTN));
+      if(mag&&mag!==b){mag.style.translate='';}mag=b;if(!b)return;b.classList.add('fx-mag');
+      const r=b.getBoundingClientRect();const dx=(e.clientX-(r.left+r.width/2))/r.width,dy=(e.clientY-(r.top+r.height/2))/r.height;
+      b.style.translate=(dx*8).toFixed(1)+'px '+(dy*6).toFixed(1)+'px'},{passive:true});
+  }
+  /* 3) Title reveal with a holographic sweep, once per visit to a level */
+  const seen=new Set();
+  const play=()=>{const sec=document.querySelector('#app-content .section.active');if(!sec||seen.has(sec.id)||off())return;seen.add(sec.id);
+    const t=sec.querySelector('.section-title');if(!t)return;
+    const ld=document.querySelector('.lvl-loader.go');
+    setTimeout(()=>{t.classList.remove('fx-title');void t.offsetWidth;t.classList.add('fx-title');
+      t.addEventListener('animationend',function h(ev){if(ev.target!==t||ev.animationName!=='fxTitleIn')return;t.classList.remove('fx-title');t.removeEventListener('animationend',h)})},ld?950:60)};
+  addEventListener('playroomroute',play);
+  /* 4) Count-up numbers when they scroll into view */
+  const fmt=(v,dec,grp)=>{let s=v.toFixed(dec);if(grp){const [i,d]=s.split('.');s=i.replace(/\B(?=(\d{3})+(?!\d))/g,grp)+(d?'.'+d:'')}return s};
+  const count=el=>{if(el.dataset.counted)return;el.dataset.counted='1';const txt=el.textContent.trim();
+    const m=txt.match(/^([^\d]*)([\d.,]+)(.*)$/);if(!m||off())return;
+    const raw=m[2];const grp=/\d,\d{3}/.test(raw)?',':(/\d\.\d{3}(\D|$)/.test(raw)&&!/^0\./.test(raw)?'.':'');
+    const clean=grp===','?raw.replace(/,/g,''):grp==='.'?raw.replace(/\./g,''):raw.replace(',','.');
+    const val=parseFloat(clean);if(!isFinite(val))return;const dec=(clean.split('.')[1]||'').length;
+    const t0=performance.now(),D=1300;
+    const step=now=>{const k=Math.min(1,(now-t0)/D),e=1-Math.pow(1-k,3);
+      el.textContent=k<1?m[1]+fmt(val*e,dec,grp)+m[3]:txt;if(k<1)requestAnimationFrame(step)};
+    requestAnimationFrame(step)};
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){count(e.target);io.unobserve(e.target)}}),{threshold:.6});
+  document.querySelectorAll('[data-count],.tfm-metric>b').forEach(el=>io.observe(el));
 })();
 </script>
 </body></html>
